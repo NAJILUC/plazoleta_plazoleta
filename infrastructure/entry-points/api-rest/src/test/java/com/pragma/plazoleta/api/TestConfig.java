@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api;
 
 import co.com.bancolombia.api.config.CorsConfig;
+import com.pragma.plazoleta.api.rest.ApiRest;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;

@@ -18,7 +18,7 @@ public class RestaurantEntity {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     @Column(name = "nombre", nullable = false)
-    private String firstName;
+    private String name;
     @Column(name = "direccion", nullable = false)
     private String address;
     @Column(name = "id_propietario", nullable = false)

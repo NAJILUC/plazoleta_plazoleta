@@ -3,22 +3,25 @@ server:
 spring:
   application:
     name: "plazoleta"
+  mvc:
+    servlet:
+      path: /v1
   devtools:
     add-properties: false
   profiles:
     include: null
   datasource:
-    url: ${DATASOURCE_URL}
-    username: ${DATASOURCE_USER}
-    password: ${DATASOURCE_PASSWORD}
+    url: "${DATASOURCE_URL}"
+    username: "${DATASOURCE_USER}"
+    password: "${DATASOURCE_PASSWORD}"
     driverClassName: "org.postgresql.Driver"
   jpa:
     databasePlatform: "org.hibernate.dialect.PostgreSQLDialect"
     hibernate:
-      ddl-auto: validate
+      ddl-auto: "validate"
   flyway:
     enabled: true
-    locations: classpath:db/migration
+    locations: "classpath:db/migration"
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"
@@ -32,5 +35,33 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8090"
+adapter:
+  restconsumer:
+    url:
+      user-service: "${USER_SERVICE_URL:http://localhost:8080/v1}"
+resilience4j:
+  circuitbreaker:
+    instances:
+      testGet:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
+      testPost:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
