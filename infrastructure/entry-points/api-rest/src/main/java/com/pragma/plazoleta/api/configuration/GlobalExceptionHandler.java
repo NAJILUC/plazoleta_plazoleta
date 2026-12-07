@@ -120,4 +120,34 @@ public class GlobalExceptionHandler {
                 .status(errorCode.getHttpStatus())
                 .body(response);
     }
+
+    @ExceptionHandler(DishNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDishNotFound() {
+        ErrorCode errorCode = ErrorCode.DISH_NOT_FOUND;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Plato no encontrado");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(DishNotFromRestaurantNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDishNotFromRestaurantFound() {
+        ErrorCode errorCode = ErrorCode.DISH_NOT_FROM_RESTAURANT;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Plato no pertenece a ese restaurante");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
 }

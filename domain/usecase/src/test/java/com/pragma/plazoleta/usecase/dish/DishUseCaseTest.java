@@ -5,6 +5,8 @@ import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.exceptions.CategoryNotFoundException;
+import com.pragma.plazoleta.model.exceptions.DishNotFoundException;
+import com.pragma.plazoleta.model.exceptions.DishNotFromRestaurantNotFoundException;
 import com.pragma.plazoleta.model.exceptions.RestaurantNotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -111,6 +113,102 @@ class DishUseCaseTest {
         );
 
         verify(categoryRepository).findById(1L);
+        verify(restaurantRepository).findByOwnerId(1L);
+        verify(dishRepository, never()).save(any(Dish.class));
+    }
+
+    @Test
+    void shouldUpdateDishSuccessfully() {
+        // Given
+        Dish existingDish = Dish.builder()
+                .id(1L)
+                .name("Dish Test")
+                .description("Old description")
+                .price(10L)
+                .restaurantId(1L)
+                .active(true)
+                .build();
+
+        Dish updateData = Dish.builder()
+                .description("New description")
+                .price(20L)
+                .build();
+
+        restaurant.setId(1L);
+
+        when(dishRepository.findById(1L)).thenReturn(existingDish);
+        when(restaurantRepository.findByOwnerId(1L)).thenReturn(restaurant);
+
+        // When
+        dishUseCase.updateDish(updateData, 1L, 1L);
+
+        // Then
+        assertEquals("New description", existingDish.getDescription());
+        assertEquals(20L, existingDish.getPrice());
+        assertEquals("Dish Test", existingDish.getName());
+        assertEquals(1L, existingDish.getRestaurantId());
+
+        verify(dishRepository).findById(1L);
+        verify(restaurantRepository).findByOwnerId(1L);
+        verify(dishRepository).save(existingDish);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDishDoesNotExist() {
+        // Given
+        when(dishRepository.findById(1L)).thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                DishNotFoundException.class,
+                () -> dishUseCase.updateDish(dish, 1L, 1L)
+        );
+
+        verify(dishRepository).findById(1L);
+        verify(restaurantRepository, never()).findByOwnerId(any(Long.class));
+        verify(dishRepository, never()).save(any(Dish.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenRestaurantDoesNotExist() {
+        // Given
+        Dish existingDish = Dish.builder()
+                .id(1L)
+                .restaurantId(1L)
+                .build();
+
+        when(dishRepository.findById(1L)).thenReturn(existingDish);
+        when(restaurantRepository.findByOwnerId(1L)).thenReturn(null);
+
+        // When & Then
+        assertThrows(
+                RestaurantNotFoundException.class,
+                () -> dishUseCase.updateDish(dish, 1L, 1L)
+        );
+
+        verify(dishRepository).findById(1L);
+        verify(restaurantRepository).findByOwnerId(1L);
+        verify(dishRepository, never()).save(any(Dish.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDishDoesNotBelongToRestaurant() {
+        // Given
+        Dish existingDish = Dish.builder()
+                .id(1L)
+                .restaurantId(2L)
+                .build();
+
+        when(dishRepository.findById(1L)).thenReturn(existingDish);
+        when(restaurantRepository.findByOwnerId(1L)).thenReturn(restaurant);
+
+        // When & Then
+        assertThrows(
+                DishNotFromRestaurantNotFoundException.class,
+                () -> dishUseCase.updateDish(dish, 1L, 1L)
+        );
+
+        verify(dishRepository).findById(1L);
         verify(restaurantRepository).findByOwnerId(1L);
         verify(dishRepository, never()).save(any(Dish.class));
     }
