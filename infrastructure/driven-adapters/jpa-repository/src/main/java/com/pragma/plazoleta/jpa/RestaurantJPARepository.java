@@ -4,5 +4,9 @@ import com.pragma.plazoleta.jpa.entity.RestaurantEntity;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.QueryByExampleExecutor;
 
+import java.util.Optional;
+
 public interface RestaurantJPARepository extends CrudRepository<RestaurantEntity, Long>, QueryByExampleExecutor<RestaurantEntity> {
+
+    Optional<RestaurantEntity> findByOwnerId(Long ownerId);
 }

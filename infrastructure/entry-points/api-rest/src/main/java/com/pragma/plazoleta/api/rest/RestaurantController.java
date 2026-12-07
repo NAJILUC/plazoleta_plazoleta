@@ -1,7 +1,7 @@
 package com.pragma.plazoleta.api.rest;
 
 import com.pragma.plazoleta.api.dto.request.CreateRestaurantRequest;
-import com.pragma.plazoleta.api.dto.response.common.RestaurantResponse;
+import com.pragma.plazoleta.api.dto.response.RestaurantResponse;
 import com.pragma.plazoleta.api.handler.RestaurantHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

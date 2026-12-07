@@ -12,10 +12,9 @@ public enum ErrorCode {
     USER_NOT_FOUND("US04", "El usuario no se encontró", HttpStatus.NOT_FOUND),
     USER_IS_NOT_OWNER("US05", "El usuario no es propietario", HttpStatus.BAD_REQUEST),
     USER_SERVICE_UNAVAILABLE("GE01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
-    USER_NOT_OWNER("US06", "El usuario no es propietario del restaurante", HttpStatus.BAD_REQUEST),
 
     //RESTAURANTS
-    RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado", HttpStatus.NOT_FOUND),
+    RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado por su dueno", HttpStatus.NOT_FOUND),
 
     //CATEGORY
     CATEGORY_NOT_FOUND("CA01", "Categoría no encontrada", HttpStatus.NOT_FOUND),

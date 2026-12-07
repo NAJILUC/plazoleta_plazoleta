@@ -120,19 +120,4 @@ public class GlobalExceptionHandler {
                 .status(errorCode.getHttpStatus())
                 .body(response);
     }
-
-    @ExceptionHandler(UserNotOwnerException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotOwner() {
-        ErrorCode errorCode = ErrorCode.USER_NOT_OWNER;
-
-        ErrorResponse response = new ErrorResponse(
-                errorCode.getCode(),
-                errorCode.getDescription()
-        );
-
-        log.error("El usuario no es propietario del restaurante");
-        return ResponseEntity
-                .status(errorCode.getHttpStatus())
-                .body(response);
-    }
 }

@@ -24,7 +24,7 @@ public class DishEntity {
     @Column(name = "precio", nullable = false)
     private Long price;
     @Column(name = "url_imagen", nullable = false)
-    private String urlLogo;
+    private String urlImage;
     @Column(name = "activo", nullable = false)
     private Boolean active;
 
