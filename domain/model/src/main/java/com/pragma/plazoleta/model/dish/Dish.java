@@ -1,7 +1,6 @@
 package com.pragma.plazoleta.model.dish;
 
 import com.pragma.plazoleta.model.category.Category;
-import com.pragma.plazoleta.model.restaurant.Restaurant;
 import lombok.*;
 
 @Getter
