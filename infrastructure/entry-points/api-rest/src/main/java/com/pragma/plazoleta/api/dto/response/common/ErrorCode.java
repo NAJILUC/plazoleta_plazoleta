@@ -19,6 +19,10 @@ public enum ErrorCode {
     //CATEGORY
     CATEGORY_NOT_FOUND("CA01", "Categoría no encontrada", HttpStatus.NOT_FOUND),
 
+    //DISH
+    DISH_NOT_FOUND("DI01", "Plato no encontrado", HttpStatus.NOT_FOUND),
+    DISH_NOT_FROM_RESTAURANT("DI02", "El plato no pertenece a ese restaurante", HttpStatus.BAD_REQUEST),
+
     //GENERIC
     INVALID_FIELDS("GE01", "Campos inválidos", HttpStatus.BAD_REQUEST),
 

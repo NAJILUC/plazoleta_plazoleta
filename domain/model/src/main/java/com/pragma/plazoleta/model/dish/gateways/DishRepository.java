@@ -5,4 +5,6 @@ import com.pragma.plazoleta.model.dish.Dish;
 public interface DishRepository {
 
     Dish save(Dish dish);
+
+    Dish findById(Long id);
 }

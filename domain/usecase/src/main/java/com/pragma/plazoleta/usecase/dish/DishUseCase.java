@@ -5,6 +5,8 @@ import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.exceptions.CategoryNotFoundException;
+import com.pragma.plazoleta.model.exceptions.DishNotFoundException;
+import com.pragma.plazoleta.model.exceptions.DishNotFromRestaurantNotFoundException;
 import com.pragma.plazoleta.model.exceptions.RestaurantNotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -35,5 +37,26 @@ public class DishUseCase {
             throw new RestaurantNotFoundException("Restaurant by owner not found");
         }
         return restaurant;
+    }
+
+    public void updateDish(Dish dish, Long ownerId, Long dishId) {
+        Dish existingDish = dishRepository.findById(dishId);
+        if (existingDish == null) {
+            throw new DishNotFoundException("Dish not found");
+        }
+        Restaurant restaurant = validateRestaurantDish(ownerId);
+
+        if(!existingDish.getRestaurantId().equals(restaurant.getId())) {
+            throw new DishNotFromRestaurantNotFoundException("Dish not found for this restaurant");
+        }
+
+        if(dish.getDescription()!=null && !dish.getDescription().isBlank()){
+            existingDish.setDescription(dish.getDescription());
+        }
+
+        if(dish.getPrice()!= null){
+            existingDish.setPrice(dish.getPrice());
+        }
+        dishRepository.save(existingDish);
     }
 }

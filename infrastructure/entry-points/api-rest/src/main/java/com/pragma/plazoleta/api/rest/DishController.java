@@ -1,22 +1,18 @@
 package com.pragma.plazoleta.api.rest;
 
 import com.pragma.plazoleta.api.dto.request.CreateDishRequest;
-import com.pragma.plazoleta.api.dto.request.CreateRestaurantRequest;
+import com.pragma.plazoleta.api.dto.request.UpdateDishRequest;
 import com.pragma.plazoleta.api.dto.response.DishResponse;
-import com.pragma.plazoleta.api.dto.response.RestaurantResponse;
 import com.pragma.plazoleta.api.handler.DishHandler;
-import com.pragma.plazoleta.api.handler.RestaurantHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 @RestController
@@ -45,8 +41,32 @@ public class DishController {
     public ResponseEntity<DishResponse> createDish(@Valid @RequestBody CreateDishRequest createDishRequest) {
         DishResponse dishResponse = dishHandler.saveDish(createDishRequest);
         return ResponseEntity
-                .status(201)
+                .status(HttpStatus.CREATED)
                 .body(dishResponse);
+    }
+
+    @Operation(summary = "Update a dish")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Dish updated successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Dish not found"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Restaurant by owner not found"
+            )
+    })
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateDish(@Valid @RequestBody UpdateDishRequest updateDishRequest,
+                                           @PathVariable("id") Long id) {
+        dishHandler.updateDish(updateDishRequest, id);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(null);
     }
 
 }
