@@ -2,9 +2,7 @@ package com.pragma.plazoleta.api.configuration;
 
 import com.pragma.plazoleta.api.dto.response.common.ErrorCode;
 import com.pragma.plazoleta.api.dto.response.common.ErrorResponse;
-import com.pragma.plazoleta.model.exceptions.UserIsNotOwnerException;
-import com.pragma.plazoleta.model.exceptions.UserNotFoundException;
-import com.pragma.plazoleta.model.exceptions.UserServiceUnavailableException;
+import com.pragma.plazoleta.model.exceptions.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -88,6 +86,36 @@ public class GlobalExceptionHandler {
         );
 
         log.error("Servicio de usuarios no disponible");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCategoryNotFound() {
+        ErrorCode errorCode = ErrorCode.CATEGORY_NOT_FOUND;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Categoría no encontrada");
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(RestaurantNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRestaurantNotFound() {
+        ErrorCode errorCode = ErrorCode.RESTAURANT_NOT_FOUND;
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Restaurante no encontrado");
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);

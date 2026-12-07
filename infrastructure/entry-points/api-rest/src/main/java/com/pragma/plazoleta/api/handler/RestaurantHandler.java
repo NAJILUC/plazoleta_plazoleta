@@ -1,7 +1,7 @@
 package com.pragma.plazoleta.api.handler;
 
 import com.pragma.plazoleta.api.dto.request.CreateRestaurantRequest;
-import com.pragma.plazoleta.api.dto.response.common.RestaurantResponse;
+import com.pragma.plazoleta.api.dto.response.RestaurantResponse;
 import com.pragma.plazoleta.api.mapper.request.RestaurantRequestMapper;
 import com.pragma.plazoleta.api.mapper.response.RestaurantResponseMapper;
 import com.pragma.plazoleta.model.restaurant.Restaurant;

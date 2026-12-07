@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.api.dto.response.common;
+package com.pragma.plazoleta.api.dto.response;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -7,6 +7,8 @@ import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.stereotype.Repository;
 
+import static org.hibernate.internal.util.PropertiesHelper.map;
+
 @Repository
 public class RestaurantJPARepositoryAdapter extends AdapterOperations<Restaurant, RestaurantEntity, Long, RestaurantJPARepository>
         implements RestaurantRepository {
@@ -18,5 +20,12 @@ public class RestaurantJPARepositoryAdapter extends AdapterOperations<Restaurant
          *  Or using mapper.map with the class of the object model
          */
         super(repository, mapper, d -> mapper.map(d, Restaurant.class));
+    }
+
+    @Override
+    public Restaurant findByOwnerId(Long ownerId) {
+        return repository.findByOwnerId(ownerId)
+                .map(entity -> mapper.map(entity, Restaurant.class))
+                .orElse(null);
     }
 }

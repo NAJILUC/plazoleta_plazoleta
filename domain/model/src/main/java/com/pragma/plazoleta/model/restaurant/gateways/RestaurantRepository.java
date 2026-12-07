@@ -5,4 +5,6 @@ import com.pragma.plazoleta.model.restaurant.Restaurant;
 public interface RestaurantRepository {
 
     Restaurant save(Restaurant restaurant);
+
+    Restaurant findByOwnerId(Long ownerId);
 }

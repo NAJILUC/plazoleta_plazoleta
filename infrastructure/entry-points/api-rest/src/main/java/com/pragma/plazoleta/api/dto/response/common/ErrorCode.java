@@ -13,6 +13,12 @@ public enum ErrorCode {
     USER_IS_NOT_OWNER("US05", "El usuario no es propietario", HttpStatus.BAD_REQUEST),
     USER_SERVICE_UNAVAILABLE("GE01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
 
+    //RESTAURANTS
+    RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado por su dueno", HttpStatus.NOT_FOUND),
+
+    //CATEGORY
+    CATEGORY_NOT_FOUND("CA01", "Categoría no encontrada", HttpStatus.NOT_FOUND),
+
     //GENERIC
     INVALID_FIELDS("GE01", "Campos inválidos", HttpStatus.BAD_REQUEST),
 

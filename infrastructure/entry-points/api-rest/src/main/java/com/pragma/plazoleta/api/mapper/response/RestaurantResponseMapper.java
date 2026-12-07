@@ -1,6 +1,6 @@
 package com.pragma.plazoleta.api.mapper.response;
 
-import com.pragma.plazoleta.api.dto.response.common.RestaurantResponse;
+import com.pragma.plazoleta.api.dto.response.RestaurantResponse;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
