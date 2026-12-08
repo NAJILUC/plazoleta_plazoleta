@@ -12,12 +12,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 
 @RestController
 @RequestMapping(value = "/dishes", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('Propietario')")
 public class DishController {
 
     private final DishHandler dishHandler;
@@ -38,8 +42,10 @@ public class DishController {
             )
     })
     @PostMapping
-    public ResponseEntity<DishResponse> createDish(@Valid @RequestBody CreateDishRequest createDishRequest) {
-        DishResponse dishResponse = dishHandler.saveDish(createDishRequest);
+    public ResponseEntity<DishResponse> createDish(@AuthenticationPrincipal Jwt jwt,
+                                                   @Valid @RequestBody CreateDishRequest createDishRequest) {
+        Long userLoggedId = jwt.getClaim("userId");
+        DishResponse dishResponse = dishHandler.saveDish(userLoggedId, createDishRequest);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(dishResponse);
@@ -61,9 +67,11 @@ public class DishController {
             )
     })
     @PatchMapping("/{id}")
-    public ResponseEntity<Void> updateDish(@Valid @RequestBody UpdateDishRequest updateDishRequest,
+    public ResponseEntity<Void> updateDish(@AuthenticationPrincipal Jwt jwt,
+                                           @Valid @RequestBody UpdateDishRequest updateDishRequest,
                                            @PathVariable("id") Long id) {
-        dishHandler.updateDish(updateDishRequest, id);
+        Long userLoggedId = jwt.getClaim("userId");
+        dishHandler.updateDish(userLoggedId, updateDishRequest, id);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .body(null);

@@ -1,11 +1,10 @@
 server:
   port: 8090
+  servlet:
+    context-path: /plazoleta/v1
 spring:
   application:
     name: "plazoleta"
-  mvc:
-    servlet:
-      path: /v1
   devtools:
     add-properties: false
   profiles:
@@ -22,6 +21,9 @@ spring:
   flyway:
     enabled: true
     locations: "classpath:db/migration"
+security:
+  jwt:
+    secret: ${JWT_SECRET}
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"
@@ -43,7 +45,7 @@ cors:
 adapter:
   restconsumer:
     url:
-      user-service: "${USER_SERVICE_URL:http://localhost:8080/v1}"
+      user-service: "${USER_SERVICE_URL:http://localhost:8080/users/v1/}"
 resilience4j:
   circuitbreaker:
     instances:
