@@ -18,13 +18,13 @@ public class DishHandler {
     private final DishRequestMapper dishRequestMapper;
     private final DishResponseMapper dishResponseMapper;
 
-    public DishResponse saveDish(CreateDishRequest createDishRequest) {
+    public DishResponse saveDish(Long userLoggedId, CreateDishRequest createDishRequest) {
         Dish dish = dishRequestMapper.toDish(createDishRequest);
-        return dishResponseMapper.toDishResponse(dishUseCase.saveDish(dish, createDishRequest.getOwnerId()));
+        return dishResponseMapper.toDishResponse(dishUseCase.saveDish(dish, userLoggedId));
     }
 
-    public void updateDish(UpdateDishRequest updateDishRequest, Long dishId){
+    public void updateDish(Long userLoggedId, UpdateDishRequest updateDishRequest, Long dishId){
         Dish dish = dishRequestMapper.toDish(updateDishRequest);
-        dishUseCase.updateDish(dish, updateDishRequest.getOwnerId(), dishId);
+        dishUseCase.updateDish(dish, userLoggedId, dishId);
     }
 }

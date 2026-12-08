@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/restaurants", produces = MediaType.APPLICATION_JSON_VALUE)
+@PreAuthorize("hasRole('Administrador')")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('Propietario')")
 public class RestaurantController {
 
     private final RestaurantHandler restaurantHandler;

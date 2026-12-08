@@ -45,7 +45,7 @@ cors:
 adapter:
   restconsumer:
     url:
-      user-service: "${USER_SERVICE_URL:http://localhost:8080/v1}"
+      user-service: "${USER_SERVICE_URL:http://localhost:8080/users/v1/}"
 resilience4j:
   circuitbreaker:
     instances:

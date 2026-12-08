@@ -19,6 +19,4 @@ public class CreateDishRequest {
     private String urlImage;
     @NotNull(message = "Campo obligatorio")
     private Long categoryId;
-    @NotNull(message = "Campo obligatorio")
-    private Long ownerId;
 }
