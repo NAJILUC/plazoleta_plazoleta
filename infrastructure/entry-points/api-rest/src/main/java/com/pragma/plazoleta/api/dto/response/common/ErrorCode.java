@@ -11,7 +11,10 @@ public enum ErrorCode {
     //USERS
     USER_NOT_FOUND("US04", "El usuario no se encontró", HttpStatus.NOT_FOUND),
     USER_IS_NOT_OWNER("US05", "El usuario no es propietario", HttpStatus.BAD_REQUEST),
-    USER_SERVICE_UNAVAILABLE("GE01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+
+    // EXTERNAL
+    USER_SERVICE_UNAVAILABLE("EX01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    PLAZOLETA_SERVICE_UNAVAILABLE("EX02", "Servicio de plazoleta no disponible", HttpStatus.SERVICE_UNAVAILABLE),
 
     //RESTAURANTS
     RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado por su dueno", HttpStatus.NOT_FOUND),
