@@ -25,15 +25,6 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
 
-
-        log.error("Authentication failed");
-        log.error("Request URI: {}", request.getRequestURI());
-        log.error("Exception: {}", authException.getClass().getName());
-        log.error("Message: {}", authException.getMessage());
-
-        if (authException.getCause() != null) {
-            log.error("Cause: {}", authException.getCause().getMessage());
-        }
         ErrorCode errorCode = ErrorCode.AUTHENTICATION_REQUIRED;
 
         ErrorResponse errorResponse = new ErrorResponse(
