@@ -52,9 +52,7 @@ public class RestConsumer implements UserGateway {
             throw exception;
 
         } catch (ResourceAccessException exception) {
-            throw new UserServiceUnavailableException(
-                    "User service is unavailable"
-            );
+            throw new UserServiceUnavailableException("User service is unavailable");
         }
     }
 
