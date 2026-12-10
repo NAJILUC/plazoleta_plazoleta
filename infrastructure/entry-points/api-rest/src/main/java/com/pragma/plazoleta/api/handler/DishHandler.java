@@ -8,6 +8,7 @@ import com.pragma.plazoleta.api.mapper.response.DishResponseMapper;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.usecase.dish.DishUseCase;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.actuate.logging.LoggersEndpoint;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,6 +18,7 @@ public class DishHandler {
     private final DishUseCase dishUseCase;
     private final DishRequestMapper dishRequestMapper;
     private final DishResponseMapper dishResponseMapper;
+    private final LoggersEndpoint loggersEndpoint;
 
     public DishResponse saveDish(Long userLoggedId, CreateDishRequest createDishRequest) {
         Dish dish = dishRequestMapper.toDish(createDishRequest);
@@ -26,5 +28,9 @@ public class DishHandler {
     public void updateDish(Long userLoggedId, UpdateDishRequest updateDishRequest, Long dishId){
         Dish dish = dishRequestMapper.toDish(updateDishRequest);
         dishUseCase.updateDish(dish, userLoggedId, dishId);
+    }
+
+    public void changeDishStatus(Long userLoggedId, Long dishId){
+        dishUseCase.changeDishStatus(userLoggedId, dishId);
     }
 }
