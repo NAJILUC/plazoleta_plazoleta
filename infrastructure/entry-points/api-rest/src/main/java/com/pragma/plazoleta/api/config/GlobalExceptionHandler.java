@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.api.configuration;
+package com.pragma.plazoleta.api.config;
 
 import com.pragma.plazoleta.api.dto.response.common.ErrorCode;
 import com.pragma.plazoleta.api.dto.response.common.ErrorResponse;
