@@ -17,7 +17,7 @@ public enum ErrorCode {
     PLAZOLETA_SERVICE_UNAVAILABLE("EX02", "Servicio de plazoleta no disponible", HttpStatus.SERVICE_UNAVAILABLE),
 
     //RESTAURANTS
-    RESTAURANT_NOT_FOUND("RE01", "Restaurante no encontrado por su dueno", HttpStatus.NOT_FOUND),
+    RESTAURANT_NOT_FOUND("RE01", "El usuario logeado no es propietario de un restaurante", HttpStatus.NOT_FOUND),
 
     //CATEGORY
     CATEGORY_NOT_FOUND("CA01", "Categoría no encontrada", HttpStatus.NOT_FOUND),

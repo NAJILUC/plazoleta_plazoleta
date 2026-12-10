@@ -77,4 +77,33 @@ public class DishController {
                 .body(null);
     }
 
+    @Operation(summary = "Change dish status")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Dish updated successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Dish not found"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Restaurant by owner not found"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Dish not from the owner restaurant"
+            )
+    })
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Void> changeDishStatus(@AuthenticationPrincipal Jwt jwt,
+                                           @PathVariable("id") Long id) {
+        Long userLoggedId = jwt.getClaim("userId");
+        dishHandler.changeDishStatus(userLoggedId, id);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(null);
+    }
+
 }

@@ -4,10 +4,7 @@ import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
-import com.pragma.plazoleta.model.exceptions.CategoryNotFoundException;
-import com.pragma.plazoleta.model.exceptions.DishNotFoundException;
-import com.pragma.plazoleta.model.exceptions.DishNotFromRestaurantNotFoundException;
-import com.pragma.plazoleta.model.exceptions.RestaurantNotFoundException;
+import com.pragma.plazoleta.model.exceptions.*;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +44,7 @@ public class DishUseCase {
         Restaurant restaurant = validateRestaurantDish(ownerId);
 
         if(!existingDish.getRestaurantId().equals(restaurant.getId())) {
-            throw new DishNotFromRestaurantNotFoundException("Dish not found for this restaurant");
+            throw new DishFromRestaurantNotFoundException("Dish not found for this restaurant");
         }
 
         if(dish.getDescription()!=null && !dish.getDescription().isBlank()){
@@ -58,5 +55,21 @@ public class DishUseCase {
             existingDish.setPrice(dish.getPrice());
         }
         dishRepository.save(existingDish);
+    }
+
+    public void changeDishStatus(Long ownerId, Long dishId) {
+        Dish dish = dishRepository.findById(dishId);
+        if (dish == null) {
+            throw new DishNotFoundException("Dish not found");
+        }
+        Restaurant restaurant = restaurantRepository.findByOwnerId(ownerId);
+        if (restaurant == null) {
+            throw new RestaurantNotFoundException("Restaurant by owner not found");
+        }
+        if(!dish.getRestaurantId().equals(restaurant.getId())){
+            throw new DishFromRestaurantNotFoundException("Dish not from this owner restaurant");
+        }
+        dish.setActive(!dish.getActive());
+        dishRepository.save(dish);
     }
 }

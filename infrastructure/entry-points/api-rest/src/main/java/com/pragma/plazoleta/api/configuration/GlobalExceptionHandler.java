@@ -136,7 +136,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    @ExceptionHandler(DishNotFromRestaurantNotFoundException.class)
+    @ExceptionHandler(DishFromRestaurantNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleDishNotFromRestaurantFound() {
         ErrorCode errorCode = ErrorCode.DISH_NOT_FROM_RESTAURANT;
 
