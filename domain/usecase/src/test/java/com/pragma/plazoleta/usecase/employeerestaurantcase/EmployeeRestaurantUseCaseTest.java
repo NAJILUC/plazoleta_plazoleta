@@ -2,7 +2,6 @@ package com.pragma.plazoleta.usecase.employeerestaurantcase;
 
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
-import com.pragma.plazoleta.model.exceptions.RestaurantNotFoundException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;

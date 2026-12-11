@@ -1,8 +1,9 @@
 package com.pragma.plazoleta.consumer;
 
-import com.pragma.plazoleta.model.exceptions.UserIsNotOwnerException;
-import com.pragma.plazoleta.model.exceptions.UserNotFoundException;
-import com.pragma.plazoleta.model.exceptions.UserServiceUnavailableException;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
+import com.pragma.plazoleta.model.exceptions.DomainError;
+import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.http.HttpHeaders;
@@ -40,19 +41,19 @@ public class RestConsumer implements UserGateway {
             int status = exception.getStatusCode().value();
 
             if (status == 400) {
-                throw new UserIsNotOwnerException("User is not an owner");
+                throw new DomainException(DomainError.USER_IS_NOT_OWNER);
             }
             if (status == 404) {
-                throw new UserNotFoundException("User not found");
+                throw new DomainException(DomainError.USER_NOT_FOUND);
             }
             if (exception.getStatusCode().is5xxServerError()) {
-                throw new UserServiceUnavailableException("User service is unavailable");
+                throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
             }
 
             throw exception;
 
         } catch (ResourceAccessException exception) {
-            throw new UserServiceUnavailableException("User service is unavailable");
+            throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
         }
     }
 
