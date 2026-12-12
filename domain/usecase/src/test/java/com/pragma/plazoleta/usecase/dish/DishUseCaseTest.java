@@ -4,10 +4,7 @@ import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
-import com.pragma.plazoleta.model.exceptions.CategoryNotFoundException;
-import com.pragma.plazoleta.model.exceptions.DishFromRestaurantNotFoundException;
-import com.pragma.plazoleta.model.exceptions.DishNotFoundException;
-import com.pragma.plazoleta.model.exceptions.RestaurantNotFoundException;
+import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +87,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                CategoryNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.saveDish(dish, 1L)
         );
 
@@ -107,7 +104,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                RestaurantNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.saveDish(dish, 1L)
         );
 
@@ -159,7 +156,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                DishNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.updateDish(dish, 1L, 1L)
         );
 
@@ -181,7 +178,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                RestaurantNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.updateDish(dish, 1L, 1L)
         );
 
@@ -203,7 +200,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                DishFromRestaurantNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.updateDish(dish, 1L, 1L)
         );
 
@@ -283,7 +280,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                DishFromRestaurantNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.changeDishStatus(1L, 1L)
         );
 
@@ -299,7 +296,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                RestaurantNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.changeDishStatus(1L, 1L)
         );
 
@@ -318,7 +315,7 @@ class DishUseCaseTest {
 
         // When & Then
         assertThrows(
-                DishNotFoundException.class,
+                DomainException.class,
                 () -> dishUseCase.changeDishStatus(1L, 1L)
         );
 

@@ -1,8 +1,5 @@
 package com.pragma.plazoleta.usecase.restaurant;
 
-import com.pragma.plazoleta.model.exceptions.UserIsNotOwnerException;
-import com.pragma.plazoleta.model.exceptions.UserNotFoundException;
-import com.pragma.plazoleta.model.exceptions.UserServiceUnavailableException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
