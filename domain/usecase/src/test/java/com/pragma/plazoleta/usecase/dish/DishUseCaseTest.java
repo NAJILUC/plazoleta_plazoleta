@@ -4,6 +4,7 @@ import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
+import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
@@ -292,35 +293,43 @@ class DishUseCaseTest {
     @Test
     void shouldThrowExceptionWhenRestaurantDoesNotExistForStatusChange() {
         // Given
+        Dish existingDish = Dish.builder()
+                .id(1L)
+                .restaurantId(1L)
+                .active(true)
+                .build();
+
+        when(dishRepository.findById(1L)).thenReturn(existingDish);
         when(restaurantRepository.findByOwnerId(1L)).thenReturn(null);
 
         // When & Then
-        assertThrows(
+        DomainException exception = assertThrows(
                 DomainException.class,
                 () -> dishUseCase.changeDishStatus(1L, 1L)
         );
 
+        assertEquals(DomainError.RESTAURANT_NOT_FOUND, exception.getError());
+
+        verify(dishRepository).findById(1L);
         verify(restaurantRepository).findByOwnerId(1L);
-        verify(dishRepository, never()).findById(any(Long.class));
         verify(dishRepository, never()).save(any(Dish.class));
     }
 
     @Test
     void shouldThrowExceptionWhenDishDoesNotExistForStatusChange() {
         // Given
-        restaurant.setId(1L);
-
-        when(restaurantRepository.findByOwnerId(1L)).thenReturn(restaurant);
         when(dishRepository.findById(1L)).thenReturn(null);
 
         // When & Then
-        assertThrows(
+        DomainException exception = assertThrows(
                 DomainException.class,
                 () -> dishUseCase.changeDishStatus(1L, 1L)
         );
 
-        verify(restaurantRepository).findByOwnerId(1L);
+        assertEquals(DomainError.DISH_NOT_FOUND, exception.getError());
+
         verify(dishRepository).findById(1L);
+        verify(restaurantRepository, never()).findByOwnerId(any(Long.class));
         verify(dishRepository, never()).save(any(Dish.class));
     }
 }
