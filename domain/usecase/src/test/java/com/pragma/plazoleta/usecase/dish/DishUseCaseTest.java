@@ -6,6 +6,7 @@ import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -332,4 +335,124 @@ class DishUseCaseTest {
         verify(restaurantRepository, never()).findByOwnerId(any(Long.class));
         verify(dishRepository, never()).save(any(Dish.class));
     }
+
+    //HERE
+
+    @Test
+    void shouldFindAllActiveDishesByRestaurantSuccessfully() {
+        // Given
+        int page = 0;
+        int size = 10;
+        String orderBy = "name";
+        String order = "ASC";
+        Long restaurantId = 1L;
+
+        restaurant.setId(restaurantId);
+
+        PageResult<Dish> expectedResult = new PageResult<>(
+                List.of(dish),
+                page,
+                size,
+                1L,
+                1
+        );
+
+        when(restaurantRepository.findById(restaurantId)).thenReturn(restaurant);
+        when(dishRepository.findAllActives(page, size, orderBy, order, restaurantId, null)).thenReturn(expectedResult);
+
+        // When
+        PageResult<Dish> result = dishUseCase.findAllActives(page, size, orderBy, order, restaurantId, null);
+
+        // Then
+        assertEquals(expectedResult, result);
+        verify(restaurantRepository).findById(restaurantId);
+        verify(categoryRepository, never()).findById(any(Long.class));
+        verify(dishRepository).findAllActives(page, size, orderBy, order, restaurantId, null);
+    }
+
+    @Test
+    void shouldFindAllActiveDishesByRestaurantAndCategorySuccessfully() {
+        // Given
+        int page = 0;
+        int size = 10;
+        String orderBy = "name";
+        String order = "ASC";
+        Long restaurantId = 1L;
+        Long categoryId = 1L;
+
+        restaurant.setId(restaurantId);
+
+        PageResult<Dish> expectedResult = new PageResult<>(
+                List.of(dish),
+                page,
+                size,
+                1L,
+                1
+        );
+
+        when(restaurantRepository.findById(restaurantId)).thenReturn(restaurant);
+        when(categoryRepository.findById(categoryId)).thenReturn(category);
+        when(dishRepository.findAllActives(page, size, orderBy, order, restaurantId, categoryId)).thenReturn(expectedResult);
+
+        // When
+        PageResult<Dish> result = dishUseCase.findAllActives(
+                page, size, orderBy, order, restaurantId, categoryId
+        );
+
+        // Then
+        assertEquals(expectedResult, result);
+
+        verify(restaurantRepository).findById(restaurantId);
+        verify(categoryRepository).findById(categoryId);
+        verify(dishRepository).findAllActives(page, size, orderBy, order, restaurantId, categoryId);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenRestaurantDoesNotExistForDishListing() {
+        // Given
+        Long restaurantId = 1L;
+
+        when(restaurantRepository.findById(restaurantId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> dishUseCase.findAllActives(
+                        0, 10, "name", "ASC", restaurantId, null
+                )
+        );
+
+        // Then
+        assertEquals(DomainError.RESTAURANT_NOT_FOUND, exception.getError());
+
+        verify(restaurantRepository).findById(restaurantId);
+        verifyNoInteractions(categoryRepository);
+        verifyNoInteractions(dishRepository);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCategoryDoesNotExistForDishListing() {
+        // Given
+        Long restaurantId = 1L;
+        Long categoryId = 1L;
+
+        when(restaurantRepository.findById(restaurantId)).thenReturn(restaurant);
+        when(categoryRepository.findById(categoryId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> dishUseCase.findAllActives(
+                        0, 10, "name", "ASC", restaurantId, categoryId
+                )
+        );
+
+        // Then
+        assertEquals(DomainError.CATEGORY_NOT_FOUND, exception.getError());
+
+        verify(restaurantRepository).findById(restaurantId);
+        verify(categoryRepository).findById(categoryId);
+        verifyNoInteractions(dishRepository);
+    }
+
 }

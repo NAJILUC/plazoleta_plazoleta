@@ -10,4 +10,6 @@ public interface RestaurantRepository {
     Restaurant findByOwnerId(Long ownerId);
 
     PageResult<Restaurant> findAll(int page, int size, String search, String orderBy, String order);
+
+    Restaurant findById(Long id);
 }
