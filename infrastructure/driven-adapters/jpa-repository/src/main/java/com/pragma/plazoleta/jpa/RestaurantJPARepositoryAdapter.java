@@ -2,12 +2,14 @@ package com.pragma.plazoleta.jpa;
 
 import com.pragma.plazoleta.jpa.entity.RestaurantEntity;
 import com.pragma.plazoleta.jpa.helper.AdapterOperations;
+import com.pragma.plazoleta.jpa.helper.PageMapping;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.reactivecommons.utils.ObjectMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-
-import static org.hibernate.internal.util.PropertiesHelper.map;
 
 @Repository
 public class RestaurantJPARepositoryAdapter extends AdapterOperations<Restaurant, RestaurantEntity, Long, RestaurantJPARepository>
@@ -27,5 +29,18 @@ public class RestaurantJPARepositoryAdapter extends AdapterOperations<Restaurant
         return repository.findByOwnerId(ownerId)
                 .map(entity -> mapper.map(entity, Restaurant.class))
                 .orElse(null);
+    }
+
+    @Override
+    public PageResult<Restaurant> findAll(int page, int size, String search, String orderBy, String order) {
+        Pageable pageable = PageMapping.createPageable(page, size, orderBy, order);
+
+        Page<RestaurantEntity> result =
+                repository.findAllByNameContainingIgnoreCase(
+                        search == null ? "" : search,
+                        pageable
+                );
+
+        return PageMapping.toPageResult(result, this::toEntity);
     }
 }

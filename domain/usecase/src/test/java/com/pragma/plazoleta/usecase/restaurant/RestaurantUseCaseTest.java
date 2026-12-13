@@ -2,6 +2,7 @@ package com.pragma.plazoleta.usecase.restaurant;
 
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -107,4 +110,28 @@ class RestaurantUseCaseTest {
         verify(restaurantRepository, never()).save(any(Restaurant.class));
     }
 
+    @Test
+    void shouldFindAllRestaurantsSuccessfully() {
+        // Given
+        int page = 0;
+        int size = 10;
+        String search = null;
+        String orderBy = "name";
+        String order = "ASC";
+
+        PageResult<Restaurant> expectedResult = new PageResult<>(List.of(restaurant), page, size, 1L, 1);
+
+        when(restaurantRepository.findAll(page, size, search, orderBy, order))
+                .thenReturn(expectedResult);
+
+        // When
+        PageResult<Restaurant> result = restaurantUseCase.findAll(page, size, search, orderBy, order);
+
+        // Then
+        assertEquals(expectedResult, result);
+
+        verify(restaurantRepository).findAll(page, size, search, orderBy, order);
+        verifyNoMoreInteractions(restaurantRepository);
+        verifyNoInteractions(userGateway);
+    }
 }
