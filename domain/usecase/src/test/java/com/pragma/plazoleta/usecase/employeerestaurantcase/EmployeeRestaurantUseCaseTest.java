@@ -77,5 +77,4 @@ class EmployeeRestaurantUseCaseTest {
         verify(restaurantRepository).findByOwnerId(ownerId);
         verify(employeeRestaurantRepository, never()).save(any(EmployeeRestaurant.class));
     }
-
 }
