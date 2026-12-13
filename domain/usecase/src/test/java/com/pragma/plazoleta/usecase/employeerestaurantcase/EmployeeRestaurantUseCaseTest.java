@@ -2,6 +2,8 @@ package com.pragma.plazoleta.usecase.employeerestaurantcase;
 
 import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
+import com.pragma.plazoleta.model.exceptions.DomainError;
+import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,11 +68,12 @@ class EmployeeRestaurantUseCaseTest {
         when(restaurantRepository.findByOwnerId(ownerId)).thenReturn(null);
 
         // When & Then
-        assertThrows(
-                RestaurantNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> employeeRestaurantUseCase.saveEmployeeRestaurant(employeeRestaurant, ownerId)
         );
 
+        assertEquals(DomainError.RESTAURANT_NOT_FOUND, exception.getError());
         verify(restaurantRepository).findByOwnerId(ownerId);
         verify(employeeRestaurantRepository, never()).save(any(EmployeeRestaurant.class));
     }
