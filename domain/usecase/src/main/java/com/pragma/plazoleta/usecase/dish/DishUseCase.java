@@ -6,6 +6,7 @@ import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
@@ -72,5 +73,19 @@ public class DishUseCase {
         }
         dish.setActive(!dish.getActive());
         dishRepository.save(dish);
+    }
+
+    public PageResult<Dish> findAllActives(int page, int size, String orderBy, String order, Long restaurantId, Long categoryId) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId);
+        if (restaurant == null) {
+            throw new DomainException(DomainError.RESTAURANT_NOT_FOUND);
+        }
+        if (categoryId != null) {
+            Category category = categoryRepository.findById(categoryId);
+            if (category == null) {
+                throw new DomainException(DomainError.CATEGORY_NOT_FOUND);
+            }
+        }
+        return dishRepository.findAllActives(page, size, orderBy, order, restaurantId, categoryId);
     }
 }

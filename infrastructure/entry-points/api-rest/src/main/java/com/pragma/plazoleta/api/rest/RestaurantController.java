@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api.rest;
 
 import com.pragma.plazoleta.api.dto.request.CreateRestaurantRequest;
+import com.pragma.plazoleta.api.dto.response.DishResponse;
 import com.pragma.plazoleta.api.dto.response.RestaurantListResponse;
 import com.pragma.plazoleta.api.dto.response.RestaurantResponse;
 import com.pragma.plazoleta.api.dto.response.common.PageResponse;
@@ -71,6 +72,40 @@ public class RestaurantController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(restaurants);
+    }
+
+    @Operation(summary = "Get all the actives dishes by restaurant")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "All the actives dishes"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Restaurant not found"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Category not found"
+            )
+    })
+    @GetMapping("/{id}/dishes")
+    @PreAuthorize("hasRole('Cliente')")
+    public ResponseEntity<PageResponse<DishResponse>> getAllRestaurantDishes(
+            @PathVariable("id") Long id,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @RequestParam(name = "orderBy", defaultValue = "name") String orderBy,
+            @RequestParam(name = "order", defaultValue = "ASC") String order,
+            @RequestParam(name = "categoryId", required = false) Long categoryId) {
+        PageResponse<DishResponse> dishes = restaurantHandler.getAllActives(page, size, orderBy, order, id, categoryId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(dishes);
     }
 
 }
