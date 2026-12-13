@@ -1,8 +1,12 @@
 package com.pragma.plazoleta.usecase.restaurant;
 
+import com.pragma.plazoleta.model.exceptions.DomainError;
+import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -59,45 +63,47 @@ class RestaurantUseCaseTest {
     void shouldThrowExceptionWhenUserDoesNotExist() {
         // Given
         restaurant.setOwnerId(999L);
-        doThrow(new UserNotFoundException("User not found"))
+        doThrow(new DomainException(DomainError.USER_NOT_FOUND))
                 .when(userGateway).validateOwner(999L);
 
         // When & Then
-        assertThrows(
-                UserNotFoundException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> restaurantUseCase.saveRestaurant(restaurant)
         );
 
+        assertEquals(DomainError.USER_NOT_FOUND, exception.getError());
         verify(restaurantRepository, never()).save(any(Restaurant.class));
     }
 
     @Test
     void shouldThrowExceptionWhenUserIsNotOwner() {
         // Given
-        doThrow(new UserIsNotOwnerException("User is not owner"))
+        doThrow(new DomainException(DomainError.USER_IS_NOT_OWNER))
                 .when(userGateway).validateOwner(1L);
 
         // When & Then
-        assertThrows(
-                UserIsNotOwnerException.class,
+        DomainException exception = assertThrows(
+                DomainException.class,
                 () -> restaurantUseCase.saveRestaurant(restaurant)
         );
 
+        assertEquals(DomainError.USER_IS_NOT_OWNER, exception.getError());
         verify(restaurantRepository, never()).save(any(Restaurant.class));
     }
 
     @Test
     void shouldThrowExceptionWhenUserServiceIsUnavailable() {
         // Given
-        doThrow(new UserServiceUnavailableException("User service unavailable"))
+        doThrow(new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE))
                 .when(userGateway).validateOwner(1L);
 
         // When & Then
-        assertThrows(
-                UserServiceUnavailableException.class,
+        UserIntegrationException exception = assertThrows(
+                UserIntegrationException.class,
                 () -> restaurantUseCase.saveRestaurant(restaurant)
         );
-
+        assertEquals(UserIntegrationError.USER_SERVICE_UNAVAILABLE, exception.getError());
         verify(restaurantRepository, never()).save(any(Restaurant.class));
     }
 
