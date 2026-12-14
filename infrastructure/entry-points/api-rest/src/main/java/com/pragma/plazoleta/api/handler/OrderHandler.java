@@ -35,4 +35,8 @@ public class OrderHandler {
         PageResult<OrderDetail> orders = orderUseCase.findOrders(page, size, orderBy, order, userLogged, orderStatus);
         return PageResponseMapper.toResponse(orders, orderResponseMapper::toorderDetailResponse);
     }
+
+    public void assignOrder(Long orderId, Long userLoggedId){
+        orderUseCase.assignOrder(orderId, userLoggedId);
+    }
 }

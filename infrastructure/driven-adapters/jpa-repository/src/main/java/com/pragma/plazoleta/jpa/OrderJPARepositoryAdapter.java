@@ -75,4 +75,9 @@ public class OrderJPARepositoryAdapter extends AdapterOperations<Order, OrderEnt
         Page<OrderDetailProjection> projections = repository.findOrdersByRestaurantAndStatus(restaurantId, status, pageable);
         return PageMapping.toPageResult(projections, orderDetailProjectionMapper::toDomain);
     }
+
+    @Override
+    public int assignOrder(Long orderId, Long chefId, Long restaurantId) {
+        return repository.assignOrder(orderId, chefId, restaurantId);
+    }
 }

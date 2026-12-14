@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -72,8 +73,8 @@ public class OrderUseCase {
         }
     }
 
-    public PageResult<OrderDetail> findOrders(int page, int size, String orderBy, String order, Long userLogged, String orderStatus) {
-        EmployeeRestaurant employeeRestaurant = employeeRestaurantRepository.findByEmployeeId(userLogged);
+    public PageResult<OrderDetail> findOrders(int page, int size, String orderBy, String order, Long userLoggedId, String orderStatus) {
+        EmployeeRestaurant employeeRestaurant = validateEmployeeRestaurant(userLoggedId);
         String normalizedStatus = null;
         if (orderStatus != null) {
             normalizedStatus = orderStatus.toUpperCase(Locale.ROOT);
@@ -84,9 +85,41 @@ public class OrderUseCase {
                 throw new DomainException(DomainError.INVALID_ORDER_STATUS);
             }
         }
+        return orderRepository.findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurant.getRestaurantId(), normalizedStatus);
+    }
+
+    public void assignOrder(Long orderId, Long userLoggedId) {
+        EmployeeRestaurant employeeRestaurant = validateEmployeeRestaurant(userLoggedId);
+        Order order = orderRepository.findById(orderId);
+        if (order == null) {
+            throw new DomainException(DomainError.ORDER_NOT_FOUND);
+        }
+        validateOrderAssignment(order, employeeRestaurant);
+
+        int affectedRows = orderRepository.assignOrder(orderId, userLoggedId, employeeRestaurant.getRestaurantId());
+
+        if (affectedRows == 0) {
+            throw new DomainException(DomainError.ORDER_CANNOT_BE_ASSIGNED);
+        }
+    }
+
+    private void validateOrderAssignment(Order order, EmployeeRestaurant employeeRestaurant) {
+        if (!Objects.equals(order.getRestaurantId(), employeeRestaurant.getRestaurantId())) {
+            throw new DomainException(DomainError.ORDER_FROM_ANOTHER_RESTAURANT);
+        }
+        if (!OrderStatusEnum.PENDING.getName().equalsIgnoreCase(order.getStatus())) {
+            throw new DomainException(DomainError.INVALID_ORDER_STATUS);
+        }
+        if (order.getChefId() != null) {
+            throw new DomainException(DomainError.ORDER_ALREADY_ASSIGN);
+        }
+    }
+
+    private EmployeeRestaurant validateEmployeeRestaurant(Long userLoggedId) {
+        EmployeeRestaurant employeeRestaurant = employeeRestaurantRepository.findByEmployeeId(userLoggedId);
         if (employeeRestaurant == null) {
             throw new DomainException(DomainError.UNRELATED_EMPLOYEE);
         }
-        return orderRepository.findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurant.getRestaurantId(), normalizedStatus);
+        return employeeRestaurant;
     }
 }

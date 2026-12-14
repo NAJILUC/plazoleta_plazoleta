@@ -56,6 +56,8 @@ class OrderUseCaseTest {
     private EmployeeRestaurant employeeRestaurant;
     private Long employeeId;
     private Long employeeRestaurantId;
+    private Long orderId;
+    private Order order;
 
     @BeforeEach
     void setup() {
@@ -82,6 +84,8 @@ class OrderUseCaseTest {
         employeeId = 30L;
         employeeRestaurantId = 5L;
         employeeRestaurant = mock(EmployeeRestaurant.class);
+        orderId = 50L;
+        order = mock(Order.class);
     }
 
     @Test
@@ -271,7 +275,6 @@ class OrderUseCaseTest {
     void shouldThrowExceptionWhenOrderStatusIsInvalid() {
         // Given
         when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
-        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
 
         String invalidStatus = "INVALID_STATUS";
 
@@ -308,5 +311,155 @@ class OrderUseCaseTest {
         // Then
         assertSame(expectedResult, result);
         verify(orderRepository).findOrdersByRestaurantAndStatus(0, 10, "fecha", "ASC", employeeRestaurantId, "PENDIENTE");
+    }
+
+    @Test
+    void shouldAssignOrderSuccessfully() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+        when(order.getChefId()).thenReturn(null);
+        when(orderRepository.assignOrder(orderId, employeeId, employeeRestaurantId)).thenReturn(1);
+
+        // When
+        assertDoesNotThrow(() -> orderUseCase.assignOrder(orderId, employeeId));
+
+        // Then
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(employeeRestaurant, times(2)).getRestaurantId();
+        verify(orderRepository).findById(orderId);
+        verify(order).getRestaurantId();
+        verify(order).getStatus();
+        verify(order).getChefId();
+        verify(orderRepository).assignOrder(orderId, employeeId, employeeRestaurantId);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmployeeIsNotAssociatedWhileAssigningOrder() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.UNRELATED_EMPLOYEE, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderDoesNotExistWhileAssigning() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_NOT_FOUND, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(orderRepository).findById(orderId);
+        verify(orderRepository, never()).assignOrder(any(), any(), any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderBelongsToAnotherRestaurant() {
+        // Given
+        Long anotherRestaurantId = 99L;
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(anotherRestaurantId);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_FROM_ANOTHER_RESTAURANT, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(orderRepository, never()).assignOrder(any(), any(), any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderIsNotPending() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.INVALID_ORDER_STATUS, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getStatus();
+        verify(orderRepository, never()).assignOrder(any(), any(), any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderIsAlreadyAssigned() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+        when(order.getChefId()).thenReturn(20L);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_ALREADY_ASSIGN, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getChefId();
+        verify(orderRepository, never()).assignOrder(any(), any(), any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderCannotBeAssignedConcurrently() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+        when(order.getChefId()).thenReturn(null);
+        when(orderRepository.assignOrder(orderId, employeeId, employeeRestaurantId)).thenReturn(0);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.assignOrder(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_CANNOT_BE_ASSIGNED, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(orderRepository).assignOrder(orderId, employeeId, employeeRestaurantId);
+        verify(orderRepository, never()).save(any());
     }
 }

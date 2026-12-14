@@ -37,7 +37,11 @@ public enum ErrorCode {
     // ORDER
     INVALID_DISHES_DATA("OR01", "Hay al menos un plato que no pertenece al restaurante o no existe", HttpStatus.BAD_REQUEST),
     CLIENT_ACTIVE_ORDER("OR02", "El usuario tiene un pedido activo actualmente", HttpStatus.BAD_REQUEST),
-    INVALID_ORDER_STATUS("OR03","El estado de orden consultado es invalido", HttpStatus.BAD_REQUEST)
+    INVALID_ORDER_STATUS("OR03","El estado de orden es invalido", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_FOUND("OR04","No se encontro la orden", HttpStatus.NOT_FOUND),
+    ORDER_FROM_ANOTHER_RESTAURANT("OR05","La orden no pertenece al restaurante del que el usuario esta asignado", HttpStatus.BAD_REQUEST),
+    ORDER_ALREADY_ASSIGN("OR06","La orden ya se encuentra asignada a otro empleado", HttpStatus.BAD_REQUEST),
+    ORDER_CANNOT_BE_ASSIGNED("OR0","La orden no pudo ser asignada", HttpStatus.BAD_REQUEST)
 
     ;
 
