@@ -1,11 +1,16 @@
 package com.pragma.plazoleta.api.handler;
 
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
+import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
+import com.pragma.plazoleta.api.dto.response.common.PageResponse;
 import com.pragma.plazoleta.api.mapper.request.DishOrderRequestMapper;
 import com.pragma.plazoleta.api.mapper.response.OrderResponseMapper;
+import com.pragma.plazoleta.api.mapper.response.common.PageResponseMapper;
 import com.pragma.plazoleta.model.dishorder.DishOrder;
 import com.pragma.plazoleta.model.order.Order;
+import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.usecase.order.OrderUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,5 +29,10 @@ public class OrderHandler {
         List<DishOrder> dishesOrders = dishOrderRequestMapper.toDishOrderList(createOrderRequest.getDishes());
         Order order = orderUseCase.createOrder(createOrderRequest.getRestaurantId(), dishesOrders, userLoggedId);
         return orderResponseMapper.toOrderResponse(order);
+    }
+
+    public PageResponse<OrderDetailResponse> getOrders(int page, int size, String orderBy, String order, Long userLogged, String orderStatus) {
+        PageResult<OrderDetail> orders = orderUseCase.findOrders(page, size, orderBy, order, userLogged, orderStatus);
+        return PageResponseMapper.toResponse(orders, orderResponseMapper::toorderDetailResponse);
     }
 }

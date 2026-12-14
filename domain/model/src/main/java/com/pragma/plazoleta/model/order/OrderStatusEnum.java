@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.model.order;
 
 import java.util.Arrays;
+import java.util.List;
 
 public enum OrderStatusEnum {
     PENDING("PENDIENTE"),
@@ -22,6 +23,12 @@ public enum OrderStatusEnum {
                 .filter(status -> status.getName().equalsIgnoreCase(statusName))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public static List<String> getAllOrderStatusNames() {
+        return Arrays.stream(values())
+                .map(OrderStatusEnum::getName)
+                .toList();
     }
 
     private final String name;

@@ -1,9 +1,13 @@
 package com.pragma.plazoleta.api.rest;
 
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
+import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
+import com.pragma.plazoleta.api.dto.response.common.PageResponse;
 import com.pragma.plazoleta.api.handler.OrderHandler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
@@ -11,12 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 @RestController
@@ -50,6 +52,7 @@ public class OrderController {
             )
     })
     @PostMapping
+    @PreAuthorize("hasRole('Cliente')")
     public ResponseEntity<OrderResponse> createOrder(@AuthenticationPrincipal Jwt jwt,
                                                      @Valid @RequestBody CreateOrderRequest createOrderRequest) {
         Long userLoggedId = jwt.getClaim("userId");
@@ -57,5 +60,44 @@ public class OrderController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(orderResponse);
+    }
+
+    @Operation(summary = "Get orders")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Orders"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid employee data"
+            )
+    })
+    @GetMapping
+    @PreAuthorize("hasRole('Empleado')")
+    public ResponseEntity<PageResponse<OrderDetailResponse>> getOrders(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size,
+            @RequestParam(name = "orderBy", defaultValue = "fecha") String orderBy,
+            @RequestParam(name = "order", defaultValue = "ASC") String order,
+            @Parameter(
+                    description = "Filter orders by status",
+                    schema = @Schema(
+                            allowableValues = {
+                                    "PENDIENTE", "EN_PREPARACION", "LISTO", "ENTREGADO", "CANCELADO"
+                            }
+                    )
+            )
+            @RequestParam(name = "orderStatus", required = false) String orderStatus) {
+        Long userLoggedId = jwt.getClaim("userId");
+        PageResponse<OrderDetailResponse> orders = orderHandler.getOrders(page, size, orderBy, order, userLoggedId, orderStatus);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(orders);
     }
 }

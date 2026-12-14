@@ -3,17 +3,22 @@ package com.pragma.plazoleta.usecase.order;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.dishorder.DishOrder;
+import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
+import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.order.Order;
+import com.pragma.plazoleta.model.order.OrderDetail;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -23,6 +28,7 @@ public class OrderUseCase {
     private final OrderRepository orderRepository;
     private final RestaurantRepository restaurantRepository;
     private final DishRepository dishRepository;
+    private final EmployeeRestaurantRepository employeeRestaurantRepository;
 
     public Order createOrder(Long restaurantId, List<DishOrder> dishOrders, Long userLoggedId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId);
@@ -64,5 +70,23 @@ public class OrderUseCase {
         if (dishOrders.size() != dishes.size()) {
             throw new DomainException(DomainError.INVALID_DISHES);
         }
+    }
+
+    public PageResult<OrderDetail> findOrders(int page, int size, String orderBy, String order, Long userLogged, String orderStatus) {
+        EmployeeRestaurant employeeRestaurant = employeeRestaurantRepository.findByEmployeeId(userLogged);
+        String normalizedStatus = null;
+        if (orderStatus != null) {
+            normalizedStatus = orderStatus.toUpperCase(Locale.ROOT);
+
+            List<String> allowedOrderStatus = OrderStatusEnum.getAllOrderStatusNames();
+
+            if (!allowedOrderStatus.contains(normalizedStatus)) {
+                throw new DomainException(DomainError.INVALID_ORDER_STATUS);
+            }
+        }
+        if (employeeRestaurant == null) {
+            throw new DomainException(DomainError.UNRELATED_EMPLOYEE);
+        }
+        return orderRepository.findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurant.getRestaurantId(), normalizedStatus);
     }
 }

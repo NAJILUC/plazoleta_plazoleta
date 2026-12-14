@@ -4,11 +4,15 @@ package com.pragma.plazoleta.usecase.order;
 import com.pragma.plazoleta.model.dish.Dish;
 import com.pragma.plazoleta.model.dish.gateways.DishRepository;
 import com.pragma.plazoleta.model.dishorder.DishOrder;
+import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
+import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.order.Order;
+import com.pragma.plazoleta.model.order.OrderDetail;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
+import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,9 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -40,6 +42,9 @@ class OrderUseCaseTest {
     @Mock
     private DishRepository dishRepository;
 
+    @Mock
+    private EmployeeRestaurantRepository employeeRestaurantRepository;
+
     @InjectMocks
     private OrderUseCase orderUseCase;
 
@@ -48,6 +53,9 @@ class OrderUseCaseTest {
     private List<DishOrder> dishOrders;
     private List<Dish> dishes;
     private Restaurant restaurant;
+    private EmployeeRestaurant employeeRestaurant;
+    private Long employeeId;
+    private Long employeeRestaurantId;
 
     @BeforeEach
     void setup() {
@@ -70,6 +78,10 @@ class OrderUseCaseTest {
                 mock(Dish.class),
                 mock(Dish.class)
         );
+
+        employeeId = 30L;
+        employeeRestaurantId = 5L;
+        employeeRestaurant = mock(EmployeeRestaurant.class);
     }
 
     @Test
@@ -187,5 +199,114 @@ class OrderUseCaseTest {
         assertEquals(DomainError.INVALID_DISHES, exception.getError());
         verify(dishRepository).findAllActiveByIdsAndRestaurantId(Set.of(100L, 200L), restaurantId);
         verify(orderRepository, never()).saveWithDetails(any(), any());
+    }
+
+    @Test
+    void shouldFindOrdersSuccessfully() {
+        // Given
+        int page = 0;
+        int size = 10;
+        String orderBy = "fecha";
+        String order = "ASC";
+        String orderStatus = OrderStatusEnum.PENDING.getName();
+
+        PageResult<OrderDetail> expectedResult = mock(PageResult.class);
+
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurantId, orderStatus)).thenReturn(expectedResult);
+
+        // When
+        PageResult<OrderDetail> result = orderUseCase.findOrders(page, size, orderBy, order, employeeId, orderStatus);
+
+        // Then
+        assertSame(expectedResult, result);
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(employeeRestaurant).getRestaurantId();
+        verify(orderRepository).findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurantId, orderStatus);
+    }
+
+    @Test
+    void shouldFindOrdersWithoutStatusFilter() {
+        // Given
+        int page = 0;
+        int size = 10;
+        String orderBy = "fecha";
+        String order = "ASC";
+        String orderStatus = null;
+
+        PageResult<OrderDetail> expectedResult = mock(PageResult.class);
+
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurantId, null)).thenReturn(expectedResult);
+
+        // When
+        PageResult<OrderDetail> result = orderUseCase.findOrders(page, size, orderBy, order, employeeId, orderStatus);
+
+        // Then
+        assertSame(expectedResult, result);
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(orderRepository).findOrdersByRestaurantAndStatus(page, size, orderBy, order, employeeRestaurantId, null);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmployeeIsNotAssociatedToRestaurant() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(null);
+
+        // When & Then
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.findOrders(
+                        0, 10, "fecha", "ASC", employeeId, null
+                )
+        );
+
+        assertEquals(DomainError.UNRELATED_EMPLOYEE, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderStatusIsInvalid() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+
+        String invalidStatus = "INVALID_STATUS";
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.findOrders(
+                        0, 10, "fecha", "ASC", employeeId, invalidStatus
+                )
+        );
+
+        // Then
+        assertEquals(DomainError.INVALID_ORDER_STATUS, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+    }
+
+    @Test
+    void shouldAcceptOrderStatusIgnoringCase() {
+        // Given
+        String status = "pendiente";
+
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+
+        PageResult<OrderDetail> expectedResult = mock(PageResult.class);
+
+        when(orderRepository.findOrdersByRestaurantAndStatus(0, 10, "fecha", "ASC", employeeRestaurantId, "PENDIENTE")).thenReturn(expectedResult);
+
+        // When
+        PageResult<OrderDetail> result = orderUseCase.findOrders(
+                0, 10, "fecha", "ASC", employeeId, status
+        );
+
+        // Then
+        assertSame(expectedResult, result);
+        verify(orderRepository).findOrdersByRestaurantAndStatus(0, 10, "fecha", "ASC", employeeRestaurantId, "PENDIENTE");
     }
 }
