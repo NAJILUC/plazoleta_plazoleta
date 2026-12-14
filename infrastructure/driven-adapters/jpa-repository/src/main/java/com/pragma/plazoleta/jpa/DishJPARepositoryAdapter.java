@@ -11,6 +11,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Set;
+
 @Repository
 public class DishJPARepositoryAdapter extends AdapterOperations<Dish, DishEntity, Long, DishJPARepository>
         implements DishRepository {
@@ -33,5 +36,10 @@ public class DishJPARepositoryAdapter extends AdapterOperations<Dish, DishEntity
                 );
 
         return PageMapping.toPageResult(result, this::toEntity);
+    }
+
+    @Override
+    public List<Dish> findAllActiveByIdsAndRestaurantId(Set<Long> dishesId, Long restaurantId) {
+        return toList(repository.findAllActiveByIdsAndRestaurantId(dishesId, restaurantId));
     }
 }

@@ -1,6 +1,5 @@
 package com.pragma.plazoleta.model.dishorder;
 
-import com.pragma.plazoleta.model.dish.Dish;
 import lombok.*;
 
 @Getter
@@ -12,6 +11,6 @@ public class DishOrder {
 
     private Long id;
     private Long orderId;
-    private Dish dish;
+    private Long dishId;
     private Long quantity;
 }

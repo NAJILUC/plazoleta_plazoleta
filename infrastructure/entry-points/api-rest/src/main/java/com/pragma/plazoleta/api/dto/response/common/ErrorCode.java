@@ -33,6 +33,10 @@ public enum ErrorCode {
     ACCESS_DENIED("SE02", "No tienes permisos para realizar esta operación", HttpStatus.FORBIDDEN),
     AUTHENTICATION_REQUIRED("SE03", "Se requiere una autenticación válida", HttpStatus.UNAUTHORIZED),
 
+    // ORDER
+    INVALID_DISHES_DATA("OR01", "Hay al menos un plato que no pertenece al restaurante o no existe", HttpStatus.BAD_REQUEST),
+    CLIENT_ACTIVE_ORDER("OR02", "El usuario tiene un pedido activo actualmente", HttpStatus.BAD_REQUEST)
+
     ;
 
     private final String code;

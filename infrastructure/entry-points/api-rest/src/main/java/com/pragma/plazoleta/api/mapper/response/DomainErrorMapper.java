@@ -15,6 +15,8 @@ public class DomainErrorMapper {
             case CATEGORY_NOT_FOUND -> ErrorCode.CATEGORY_NOT_FOUND;
             case DISH_NOT_FOUND -> ErrorCode.DISH_NOT_FOUND;
             case DISH_NOT_FROM_RESTAURANT -> ErrorCode.DISH_NOT_FROM_RESTAURANT;
+            case INVALID_DISHES -> ErrorCode.INVALID_DISHES_DATA;
+            case CLIENT_HAS_AN_ACTIVE_ORDER -> ErrorCode.CLIENT_ACTIVE_ORDER;
         };
     }
 }
