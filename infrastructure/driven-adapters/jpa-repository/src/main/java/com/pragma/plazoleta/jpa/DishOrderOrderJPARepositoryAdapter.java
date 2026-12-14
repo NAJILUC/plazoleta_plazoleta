@@ -7,8 +7,6 @@ import com.pragma.plazoleta.model.dishorder.gateways.DishOrderRepository;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
 @Repository
 public class DishOrderOrderJPARepositoryAdapter extends AdapterOperations<DishOrder, DishOrderEntity, Long, DishOrderJPARepository>
         implements DishOrderRepository {

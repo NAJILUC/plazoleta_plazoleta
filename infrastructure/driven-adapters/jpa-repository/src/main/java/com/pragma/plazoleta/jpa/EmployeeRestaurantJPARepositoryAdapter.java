@@ -19,4 +19,11 @@ public class EmployeeRestaurantJPARepositoryAdapter extends AdapterOperations<Em
          */
         super(repository, mapper, d -> mapper.map(d, EmployeeRestaurant.class));
     }
+
+    @Override
+    public EmployeeRestaurant findByEmployeeId(Long id) {
+        return repository.findByEmployeeId(id)
+                .map(entity -> mapper.map(entity, EmployeeRestaurant.class))
+                .orElse(null);
+    }
 }

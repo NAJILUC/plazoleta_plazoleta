@@ -17,6 +17,8 @@ public class DomainErrorMapper {
             case DISH_NOT_FROM_RESTAURANT -> ErrorCode.DISH_NOT_FROM_RESTAURANT;
             case INVALID_DISHES -> ErrorCode.INVALID_DISHES_DATA;
             case CLIENT_HAS_AN_ACTIVE_ORDER -> ErrorCode.CLIENT_ACTIVE_ORDER;
+            case UNRELATED_EMPLOYEE -> ErrorCode.UNRELATED_EMPLOYEE;
+            case INVALID_ORDER_STATUS -> ErrorCode.INVALID_ORDER_STATUS;
         };
     }
 }
