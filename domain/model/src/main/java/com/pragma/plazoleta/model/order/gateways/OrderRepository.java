@@ -15,4 +15,10 @@ public interface OrderRepository {
 
     PageResult<OrderDetail> findOrdersByRestaurantAndStatus(int page, int size, String orderBy, String order,
                                                             Long restaurantId, String status);
+
+    Order findById(Long orderId);
+
+    Order save(Order order);
+
+    int assignOrder(Long orderId, Long chefId, Long restaurantId);
 }

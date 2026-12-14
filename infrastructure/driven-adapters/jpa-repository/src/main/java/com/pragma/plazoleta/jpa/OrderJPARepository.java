@@ -4,10 +4,12 @@ import com.pragma.plazoleta.jpa.entity.OrderEntity;
 import com.pragma.plazoleta.jpa.projection.OrderDetailProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.repository.query.QueryByExampleExecutor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -46,4 +48,17 @@ public interface OrderJPARepository extends CrudRepository<OrderEntity, Long>, Q
             @Param("status") String status,
             Pageable pageable
     );
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            UPDATE pedidos
+            SET id_chef = :chefId,
+                estado = 'EN_PREPARACION'
+            WHERE id = :orderId
+              AND id_restaurante = :restaurantId
+              AND estado = 'PENDIENTE'
+              AND id_chef IS NULL
+            """, nativeQuery = true)
+    int assignOrder(@Param("orderId") Long orderId, @Param("chefId") Long chefId, @Param("restaurantId") Long restaurantId);
 }

@@ -19,6 +19,10 @@ public class DomainErrorMapper {
             case CLIENT_HAS_AN_ACTIVE_ORDER -> ErrorCode.CLIENT_ACTIVE_ORDER;
             case UNRELATED_EMPLOYEE -> ErrorCode.UNRELATED_EMPLOYEE;
             case INVALID_ORDER_STATUS -> ErrorCode.INVALID_ORDER_STATUS;
+            case ORDER_NOT_FOUND -> ErrorCode.ORDER_NOT_FOUND;
+            case ORDER_FROM_ANOTHER_RESTAURANT -> ErrorCode.ORDER_FROM_ANOTHER_RESTAURANT;
+            case ORDER_ALREADY_ASSIGN -> ErrorCode.ORDER_ALREADY_ASSIGN;
+            case ORDER_CANNOT_BE_ASSIGNED -> ErrorCode.ORDER_CANNOT_BE_ASSIGNED;
         };
     }
 }

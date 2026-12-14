@@ -100,4 +100,33 @@ public class OrderController {
                 .status(HttpStatus.OK)
                 .body(orders);
     }
+
+    @Operation(summary = "Assign a order to the user logged")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Order assigned"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid employee data"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Order not found"
+            )
+    })
+    @PatchMapping("/{id}/assign")
+    @PreAuthorize("hasRole('Empleado')")
+    public ResponseEntity<Void> assignOrder(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+        Long userLoggedId = jwt.getClaim("userId");
+        orderHandler.assignOrder(id, userLoggedId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(null);
+    }
 }
