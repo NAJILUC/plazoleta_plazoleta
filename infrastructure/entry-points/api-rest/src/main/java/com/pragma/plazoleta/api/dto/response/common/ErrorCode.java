@@ -12,6 +12,7 @@ public enum ErrorCode {
     USER_NOT_FOUND("US04", "El usuario no se encontró", HttpStatus.NOT_FOUND),
     USER_IS_NOT_OWNER("US05", "El usuario no es propietario", HttpStatus.BAD_REQUEST),
     UNRELATED_EMPLOYEE("US06", "El empleado no esta relacionado a un restaurante", HttpStatus.BAD_REQUEST),
+    USER_IS_NOT_CLIENT("US07", "El usuario no es cliente", HttpStatus.BAD_REQUEST),
 
     // EXTERNAL
     USER_SERVICE_UNAVAILABLE("EX01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
@@ -41,7 +42,9 @@ public enum ErrorCode {
     ORDER_NOT_FOUND("OR04","No se encontro la orden", HttpStatus.NOT_FOUND),
     ORDER_FROM_ANOTHER_RESTAURANT("OR05","La orden no pertenece al restaurante del que el usuario esta asignado", HttpStatus.BAD_REQUEST),
     ORDER_ALREADY_ASSIGN("OR06","La orden ya se encuentra asignada a otro empleado", HttpStatus.BAD_REQUEST),
-    ORDER_CANNOT_BE_ASSIGNED("OR0","La orden no pudo ser asignada", HttpStatus.BAD_REQUEST)
+    ORDER_CANNOT_BE_ASSIGNED("OR7","La orden no pudo ser asignada", HttpStatus.BAD_REQUEST),
+    ORDER_CANNOT_BE_READY("OR8","La orden no puede marcarse como lista", HttpStatus.BAD_REQUEST),
+    USER_IS_NOT_THE_CHEF("OR9","El usuario no es el chef de la orden", HttpStatus.BAD_REQUEST)
 
     ;
 

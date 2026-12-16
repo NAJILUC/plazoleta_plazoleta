@@ -14,6 +14,8 @@ import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
+import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
@@ -30,6 +32,7 @@ public class OrderUseCase {
     private final RestaurantRepository restaurantRepository;
     private final DishRepository dishRepository;
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
+    private final UserGateway userGateway;
 
     public Order createOrder(Long restaurantId, List<DishOrder> dishOrders, Long userLoggedId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId);
@@ -90,10 +93,7 @@ public class OrderUseCase {
 
     public void assignOrder(Long orderId, Long userLoggedId) {
         EmployeeRestaurant employeeRestaurant = validateEmployeeRestaurant(userLoggedId);
-        Order order = orderRepository.findById(orderId);
-        if (order == null) {
-            throw new DomainException(DomainError.ORDER_NOT_FOUND);
-        }
+        Order order = findOrderById(orderId);
         validateOrderAssignment(order, employeeRestaurant);
 
         int affectedRows = orderRepository.assignOrder(orderId, userLoggedId, employeeRestaurant.getRestaurantId());
@@ -121,5 +121,32 @@ public class OrderUseCase {
             throw new DomainException(DomainError.UNRELATED_EMPLOYEE);
         }
         return employeeRestaurant;
+    }
+
+    public void markAsReady(Long orderId, Long userLoggedId) {
+        validateEmployeeRestaurant(userLoggedId);
+        Order order = findOrderById(orderId);
+        validateOrderReady(order, userLoggedId);
+        ClientUserData clientUserData = userGateway.getClientData(order.getClientId());
+        String pin = String.valueOf((Math.random() * 1000000));
+        System.out.println(pin);
+        System.out.println(clientUserData.toString());
+    }
+
+    private void validateOrderReady(Order order, Long userLoggedId) {
+        if (!Objects.equals(order.getChefId(), userLoggedId)) {
+            throw new DomainException(DomainError.USER_IS_NOT_THE_CHEF);
+        }
+        if (!OrderStatusEnum.IN_PREPARATION.getName().equalsIgnoreCase(order.getStatus())) {
+            throw new DomainException(DomainError.ORDER_CANNOT_BE_READY);
+        }
+    }
+
+    private Order findOrderById(Long orderId) {
+        Order order = orderRepository.findById(orderId);
+        if (order == null) {
+            throw new DomainException(DomainError.ORDER_NOT_FOUND);
+        }
+        return order;
     }
 }

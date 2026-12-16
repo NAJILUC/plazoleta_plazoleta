@@ -1,10 +1,12 @@
-package com.pragma.plazoleta.consumer;
+package com.pragma.plazoleta.messaging.consumer;
 
-import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
-import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
+import com.pragma.plazoleta.messaging.consumer.mapper.ClientUserDataMapper;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.user.ClientUserData;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
+import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
@@ -19,9 +21,11 @@ import org.springframework.web.client.RestClientResponseException;
 public class RestConsumer implements UserGateway {
 
     private final RestClient restClient;
+    private final ClientUserDataMapper clientUserDataMapper;
 
-    public RestConsumer(RestClient restClient) {
+    public RestConsumer(RestClient restClient, ClientUserDataMapper clientUserDataMapper) {
         this.restClient = restClient;
+        this.clientUserDataMapper = clientUserDataMapper;
     }
 
     @Override
@@ -42,6 +46,39 @@ public class RestConsumer implements UserGateway {
 
             if (status == 400) {
                 throw new DomainException(DomainError.USER_IS_NOT_OWNER);
+            }
+            if (status == 404) {
+                throw new DomainException(DomainError.USER_NOT_FOUND);
+            }
+            if (exception.getStatusCode().is5xxServerError()) {
+                throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+            }
+
+            throw exception;
+
+        } catch (ResourceAccessException exception) {
+            throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+        }
+    }
+
+    @Override
+    @CircuitBreaker(name = "usersService")
+    public ClientUserData getClientData(Long userId) {
+        try {
+            String token = getCurrentToken();
+            ClientUserDataResponse clientUserDataResponse = restClient
+                    .get()
+                    .uri("users/{userId}/client", userId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .body(ClientUserDataResponse.class);
+            return clientUserDataMapper.toClientUserData(clientUserDataResponse);
+        } catch (RestClientResponseException exception) {
+
+            int status = exception.getStatusCode().value();
+
+            if (status == 400) {
+                throw new DomainException(DomainError.USER_IS_NOT_CLIENT);
             }
             if (status == 404) {
                 throw new DomainException(DomainError.USER_NOT_FOUND);

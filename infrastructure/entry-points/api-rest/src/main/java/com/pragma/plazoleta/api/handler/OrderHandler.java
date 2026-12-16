@@ -39,4 +39,8 @@ public class OrderHandler {
     public void assignOrder(Long orderId, Long userLoggedId){
         orderUseCase.assignOrder(orderId, userLoggedId);
     }
+
+    public void markAsReady(Long orderId, Long userLoggedId){
+        orderUseCase.markAsReady(orderId, userLoggedId);
+    }
 }

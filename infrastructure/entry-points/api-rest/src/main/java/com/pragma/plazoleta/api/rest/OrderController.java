@@ -129,4 +129,33 @@ public class OrderController {
                 .status(HttpStatus.NO_CONTENT)
                 .body(null);
     }
+
+    @Operation(summary = "Mark a order as ready")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Order marked"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid employee data"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Order not found"
+            )
+    })
+    @PatchMapping("/{id}/mark-rady")
+    @PreAuthorize("hasRole('Empleado')")
+    public ResponseEntity<Void> marAsReady(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+        Long userLoggedId = jwt.getClaim("userId");
+        orderHandler.markAsReady(id, userLoggedId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .body(null);
+    }
 }

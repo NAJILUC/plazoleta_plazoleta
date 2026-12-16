@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.consumer;
+package com.pragma.plazoleta.messaging.consumer;
 
 import lombok.Builder;
 import lombok.AllArgsConstructor;
@@ -11,8 +11,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-public class ObjectResponse {
+public class ObjectRequest {
 
-    private String state;
+    private String val1;
+    private String val2;
 
 }
