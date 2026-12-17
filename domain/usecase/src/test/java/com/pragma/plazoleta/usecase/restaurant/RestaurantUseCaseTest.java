@@ -36,7 +36,7 @@ class RestaurantUseCaseTest {
     private Restaurant restaurant;
 
     @BeforeEach
-    void setup(){
+    void setup() {
         restaurant = Restaurant.builder()
                 .name("Restaurant Test")
                 .address("Address Test")

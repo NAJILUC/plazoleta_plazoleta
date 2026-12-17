@@ -36,11 +36,11 @@ public class OrderHandler {
         return PageResponseMapper.toResponse(orders, orderResponseMapper::toorderDetailResponse);
     }
 
-    public void assignOrder(Long orderId, Long userLoggedId){
+    public void assignOrder(Long orderId, Long userLoggedId) {
         orderUseCase.assignOrder(orderId, userLoggedId);
     }
 
-    public void markAsReady(Long orderId, Long userLoggedId){
+    public void markAsReady(Long orderId, Long userLoggedId) {
         orderUseCase.markAsReady(orderId, userLoggedId);
     }
 }

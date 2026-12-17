@@ -23,7 +23,7 @@ public class MessagingRestConsumer implements MessagingGateway {
     private final RestClient restClient;
     private final MessagingMapper messagingMapper;
 
-    public MessagingRestConsumer(@Qualifier("getMessagingRestClient")  RestClient restClient, MessagingMapper messagingMapper) {
+    public MessagingRestConsumer(@Qualifier("getMessagingRestClient") RestClient restClient, MessagingMapper messagingMapper) {
         this.restClient = restClient;
         this.messagingMapper = messagingMapper;
     }

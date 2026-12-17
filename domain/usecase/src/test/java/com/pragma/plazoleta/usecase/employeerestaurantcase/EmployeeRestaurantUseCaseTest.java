@@ -22,17 +22,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EmployeeRestaurantUseCaseTest {
 
+    Restaurant restaurant;
     @Mock
     private EmployeeRestaurantRepository employeeRestaurantRepository;
     @Mock
     private RestaurantRepository restaurantRepository;
-
     @InjectMocks
     private EmployeeRestaurantUseCase employeeRestaurantUseCase;
-
     private EmployeeRestaurant employeeRestaurant;
     private Long ownerId;
-    Restaurant restaurant;
 
     @BeforeEach
     void setup() {

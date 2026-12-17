@@ -6,7 +6,6 @@ import com.pragma.plazoleta.api.mapper.response.DomainErrorMapper;
 import com.pragma.plazoleta.api.mapper.response.MessagingIntegrationErrorMapper;
 import com.pragma.plazoleta.api.mapper.response.UserIntegrationErrorMapper;
 import com.pragma.plazoleta.model.exceptions.DomainException;
-import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationError;
 import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationException;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import lombok.RequiredArgsConstructor;

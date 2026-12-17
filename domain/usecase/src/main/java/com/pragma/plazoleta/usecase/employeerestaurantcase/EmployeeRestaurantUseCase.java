@@ -14,7 +14,7 @@ public class EmployeeRestaurantUseCase {
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
     private final RestaurantRepository restaurantRepository;
 
-    public void saveEmployeeRestaurant(EmployeeRestaurant employeeRestaurant, Long ownerId){
+    public void saveEmployeeRestaurant(EmployeeRestaurant employeeRestaurant, Long ownerId) {
         Restaurant restaurant = restaurantRepository.findByOwnerId(ownerId);
         if (restaurant == null) {
             throw new DomainException(DomainError.RESTAURANT_NOT_FOUND);

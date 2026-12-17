@@ -25,7 +25,7 @@ public class RestConsumer implements UserGateway {
     private final RestClient restClient;
     private final ClientUserDataMapper clientUserDataMapper;
 
-    public RestConsumer(@Qualifier("getRestClient")RestClient restClient, ClientUserDataMapper clientUserDataMapper) {
+    public RestConsumer(@Qualifier("getRestClient") RestClient restClient, ClientUserDataMapper clientUserDataMapper) {
         this.restClient = restClient;
         this.clientUserDataMapper = clientUserDataMapper;
     }

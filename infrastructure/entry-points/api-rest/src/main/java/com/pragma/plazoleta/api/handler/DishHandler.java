@@ -25,12 +25,12 @@ public class DishHandler {
         return dishResponseMapper.toDishResponse(dishUseCase.saveDish(dish, userLoggedId));
     }
 
-    public void updateDish(Long userLoggedId, UpdateDishRequest updateDishRequest, Long dishId){
+    public void updateDish(Long userLoggedId, UpdateDishRequest updateDishRequest, Long dishId) {
         Dish dish = dishRequestMapper.toDish(updateDishRequest);
         dishUseCase.updateDish(dish, userLoggedId, dishId);
     }
 
-    public void changeDishStatus(Long userLoggedId, Long dishId){
+    public void changeDishStatus(Long userLoggedId, Long dishId) {
         dishUseCase.changeDishStatus(userLoggedId, dishId);
     }
 }

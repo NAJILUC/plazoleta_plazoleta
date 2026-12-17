@@ -31,14 +31,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OrderUseCase {
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private final OrderRepository orderRepository;
     private final RestaurantRepository restaurantRepository;
     private final DishRepository dishRepository;
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
     private final UserGateway userGateway;
     private final MessagingGateway messagingGateway;
-
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     public Order createOrder(Long restaurantId, List<DishOrder> dishOrders, Long userLoggedId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId);
