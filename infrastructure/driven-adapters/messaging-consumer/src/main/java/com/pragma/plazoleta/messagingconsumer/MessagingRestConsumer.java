@@ -1,11 +1,13 @@
-package com.pragma.plazoleta.consumer;
+package com.pragma.plazoleta.messagingconsumer;
 
-import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
-import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
-import com.pragma.plazoleta.model.exceptions.DomainError;
-import com.pragma.plazoleta.model.exceptions.DomainException;
-import com.pragma.plazoleta.model.user.getaways.UserGateway;
+import com.pragma.plazoleta.messagingconsumer.dto.request.MessageRequest;
+import com.pragma.plazoleta.messagingconsumer.mapper.MessagingMapper;
+import com.pragma.plazoleta.model.messaging.MessageModel;
+import com.pragma.plazoleta.model.messaging.gateways.MessagingGateway;
+import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationError;
+import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,44 +18,44 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 @Service
-public class RestConsumer implements UserGateway {
+public class MessagingRestConsumer implements MessagingGateway {
 
     private final RestClient restClient;
+    private final MessagingMapper messagingMapper;
 
-    public RestConsumer(RestClient restClient) {
+    public MessagingRestConsumer(@Qualifier("getMessagingRestClient") RestClient restClient, MessagingMapper messagingMapper) {
         this.restClient = restClient;
+        this.messagingMapper = messagingMapper;
     }
 
     @Override
-    @CircuitBreaker(name = "usersService")
-    public void validateOwner(Long userId) {
+    @CircuitBreaker(name = "messagingService")
+    public void sendMessage(MessageModel messageModel) {
+        MessageRequest messageRequest = messagingMapper.toMessageMapper(messageModel);
         try {
             String token = getCurrentToken();
             restClient
-                    .get()
-                    .uri("users/{userId}/validate-owner", userId)
+                    .post()
+                    .uri("messages")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .body(messageRequest)
                     .retrieve()
                     .toBodilessEntity();
-
         } catch (RestClientResponseException exception) {
 
             int status = exception.getStatusCode().value();
 
             if (status == 400) {
-                throw new DomainException(DomainError.USER_IS_NOT_OWNER);
-            }
-            if (status == 404) {
-                throw new DomainException(DomainError.USER_NOT_FOUND);
+                throw new MessagingIntegrationException(MessagingIntegrationError.CANNOT_SENT_SMS);
             }
             if (exception.getStatusCode().is5xxServerError()) {
-                throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+                throw new MessagingIntegrationException(MessagingIntegrationError.MESSAGING_SERVICE_UNAVAILABLE);
             }
 
             throw exception;
 
         } catch (ResourceAccessException exception) {
-            throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+            throw new MessagingIntegrationException(MessagingIntegrationError.MESSAGING_SERVICE_UNAVAILABLE);
         }
     }
 

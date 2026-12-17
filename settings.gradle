@@ -9,3 +9,6 @@ plugins {
 }
 
 rootProject.name = 'plazoleta'
+
+include ':messaging-consumer'
+project(':messaging-consumer').projectDir = file('./infrastructure/driven-adapters/messaging-consumer')

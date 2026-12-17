@@ -98,7 +98,7 @@ public class DishController {
     })
     @PatchMapping("/{id}/status")
     public ResponseEntity<Void> changeDishStatus(@AuthenticationPrincipal Jwt jwt,
-                                           @PathVariable("id") Long id) {
+                                                 @PathVariable("id") Long id) {
         Long userLoggedId = jwt.getClaim("userId");
         dishHandler.changeDishStatus(userLoggedId, id);
         return ResponseEntity

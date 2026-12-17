@@ -45,15 +45,15 @@ public class DishUseCase {
         }
         Restaurant restaurant = validateRestaurantDish(ownerId);
 
-        if(!existingDish.getRestaurantId().equals(restaurant.getId())) {
+        if (!existingDish.getRestaurantId().equals(restaurant.getId())) {
             throw new DomainException(DomainError.DISH_NOT_FROM_RESTAURANT);
         }
 
-        if(dish.getDescription()!=null && !dish.getDescription().isBlank()){
+        if (dish.getDescription() != null && !dish.getDescription().isBlank()) {
             existingDish.setDescription(dish.getDescription());
         }
 
-        if(dish.getPrice()!= null){
+        if (dish.getPrice() != null) {
             existingDish.setPrice(dish.getPrice());
         }
         dishRepository.save(existingDish);
@@ -68,7 +68,7 @@ public class DishUseCase {
         if (restaurant == null) {
             throw new DomainException(DomainError.RESTAURANT_NOT_FOUND);
         }
-        if(!dish.getRestaurantId().equals(restaurant.getId())){
+        if (!dish.getRestaurantId().equals(restaurant.getId())) {
             throw new DomainException(DomainError.DISH_NOT_FROM_RESTAURANT);
         }
         dish.setActive(!dish.getActive());

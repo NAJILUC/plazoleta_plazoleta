@@ -10,12 +10,10 @@ public enum OrderStatusEnum {
     DELIVERED("ENTREGADO"),
     CANCELLED("CANCELADO");
 
+    private final String name;
+
     OrderStatusEnum(String name) {
         this.name = name;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public static OrderStatusEnum fromName(String statusName) {
@@ -31,5 +29,7 @@ public enum OrderStatusEnum {
                 .toList();
     }
 
-    private final String name;
+    public String getName() {
+        return name;
+    }
 }

@@ -12,10 +12,10 @@ import java.util.function.Function;
 import static java.util.stream.StreamSupport.stream;
 
 public abstract class AdapterOperations<E, D, I, R extends CrudRepository<D, I> & QueryByExampleExecutor<D>> {
-    protected R repository;
     private final Class<D> dataClass;
-    protected ObjectMapper mapper;
     private final Function<D, E> toEntityFn;
+    protected R repository;
+    protected ObjectMapper mapper;
 
     @SuppressWarnings("unchecked")
     protected AdapterOperations(R repository, ObjectMapper mapper, Function<D, E> toEntityFn) {
@@ -61,11 +61,11 @@ public abstract class AdapterOperations<E, D, I, R extends CrudRepository<D, I> 
     }
 
     public List<E> findByExample(E entity) {
-        return toList(repository.findAll( Example.of(toData(entity))));
+        return toList(repository.findAll(Example.of(toData(entity))));
     }
 
 
-    public List<E> findAll(){
+    public List<E> findAll() {
         return toList(repository.findAll());
     }
 }

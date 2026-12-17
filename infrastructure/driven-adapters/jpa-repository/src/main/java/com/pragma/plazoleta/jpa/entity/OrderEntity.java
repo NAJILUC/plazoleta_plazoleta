@@ -29,4 +29,6 @@ public class OrderEntity {
     private Long chefId;
     @Column(name = "id_restaurante", nullable = false)
     private Long restaurantId;
+    @Column(name = "pin")
+    private String pin;
 }

@@ -23,6 +23,9 @@ public class DomainErrorMapper {
             case ORDER_FROM_ANOTHER_RESTAURANT -> ErrorCode.ORDER_FROM_ANOTHER_RESTAURANT;
             case ORDER_ALREADY_ASSIGN -> ErrorCode.ORDER_ALREADY_ASSIGN;
             case ORDER_CANNOT_BE_ASSIGNED -> ErrorCode.ORDER_CANNOT_BE_ASSIGNED;
+            case USER_IS_NOT_CLIENT -> ErrorCode.USER_IS_NOT_CLIENT;
+            case ORDER_CANNOT_BE_READY -> ErrorCode.ORDER_CANNOT_BE_READY;
+            case USER_IS_NOT_THE_CHEF -> ErrorCode.USER_IS_NOT_THE_CHEF;
         };
     }
 }

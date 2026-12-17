@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.consumer.config;
+package com.pragma.plazoleta.messaging.consumer.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

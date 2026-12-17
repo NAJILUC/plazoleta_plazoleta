@@ -1,6 +1,6 @@
 package com.pragma.plazoleta.model.exceptions;
 
-public class DomainException extends RuntimeException{
+public class DomainException extends RuntimeException {
 
     private final DomainError error;
 

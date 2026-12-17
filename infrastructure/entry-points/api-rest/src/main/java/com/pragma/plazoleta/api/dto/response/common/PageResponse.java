@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class PageResponse <T>{
+public class PageResponse<T> {
 
     private List<T> content;
     private int page;

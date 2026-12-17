@@ -1,12 +1,9 @@
 package com.pragma.plazoleta.jpa;
 
 import com.pragma.plazoleta.jpa.entity.CategoryEntity;
-import com.pragma.plazoleta.jpa.entity.RestaurantEntity;
 import com.pragma.plazoleta.jpa.helper.AdapterOperations;
 import com.pragma.plazoleta.model.category.Category;
 import com.pragma.plazoleta.model.category.gateways.CategoryRepository;
-import com.pragma.plazoleta.model.restaurant.Restaurant;
-import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.stereotype.Repository;
 

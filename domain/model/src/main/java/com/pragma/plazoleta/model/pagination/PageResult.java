@@ -9,7 +9,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-public class PageResult <T>{
+public class PageResult<T> {
 
     private List<T> content;
     private int page;
