@@ -154,8 +154,6 @@ public class OrderController {
     public ResponseEntity<Void> marAsReady(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
         Long userLoggedId = jwt.getClaim("userId");
         orderHandler.markAsReady(id, userLoggedId);
-        return ResponseEntity
-                .status(HttpStatus.NO_CONTENT)
-                .body(null);
+        return ResponseEntity.noContent().build();
     }
 }

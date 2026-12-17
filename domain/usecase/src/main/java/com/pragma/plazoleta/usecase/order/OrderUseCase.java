@@ -7,6 +7,8 @@ import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.messaging.MessageModel;
+import com.pragma.plazoleta.model.messaging.gateways.MessagingGateway;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
@@ -18,6 +20,7 @@ import com.pragma.plazoleta.model.user.ClientUserData;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import lombok.RequiredArgsConstructor;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +36,9 @@ public class OrderUseCase {
     private final DishRepository dishRepository;
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
     private final UserGateway userGateway;
+    private final MessagingGateway messagingGateway;
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     public Order createOrder(Long restaurantId, List<DishOrder> dishOrders, Long userLoggedId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId);
@@ -128,9 +134,24 @@ public class OrderUseCase {
         Order order = findOrderById(orderId);
         validateOrderReady(order, userLoggedId);
         ClientUserData clientUserData = userGateway.getClientData(order.getClientId());
-        String pin = String.valueOf((Math.random() * 1000000));
-        System.out.println(pin);
-        System.out.println(clientUserData.toString());
+        String pin = generatePin();
+        order.setPin(pin);
+        order.setStatus(OrderStatusEnum.READY.getName());
+
+        String message = String.format(
+                "Hola %s, tu PIN para confirmar el pedido es: %s",
+                clientUserData.getFirstName(),
+                pin
+        );
+
+        MessageModel messageModel = MessageModel.builder()
+                .cellphone(clientUserData.getCellphone())
+                .message(message)
+                .build();
+
+        messagingGateway.sendMessage(messageModel);
+
+        orderRepository.save(order);
     }
 
     private void validateOrderReady(Order order, Long userLoggedId) {
@@ -148,5 +169,9 @@ public class OrderUseCase {
             throw new DomainException(DomainError.ORDER_NOT_FOUND);
         }
         return order;
+    }
+
+    private String generatePin() {
+        return String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
     }
 }

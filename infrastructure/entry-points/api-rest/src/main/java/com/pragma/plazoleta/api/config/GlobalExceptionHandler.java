@@ -3,8 +3,11 @@ package com.pragma.plazoleta.api.config;
 import com.pragma.plazoleta.api.dto.response.common.ErrorCode;
 import com.pragma.plazoleta.api.dto.response.common.ErrorResponse;
 import com.pragma.plazoleta.api.mapper.response.DomainErrorMapper;
+import com.pragma.plazoleta.api.mapper.response.MessagingIntegrationErrorMapper;
 import com.pragma.plazoleta.api.mapper.response.UserIntegrationErrorMapper;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationError;
+import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationException;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +26,7 @@ public class GlobalExceptionHandler {
 
     private final DomainErrorMapper domainErrorMapper;
     private final UserIntegrationErrorMapper userIntegrationErrorMapper;
+    private final MessagingIntegrationErrorMapper messagingIntegrationErrorMapper;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(
@@ -86,6 +90,26 @@ public class GlobalExceptionHandler {
         );
 
         log.error("Error de integración: {}", errorCode.getCode());
+
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(MessagingIntegrationException.class)
+    public ResponseEntity<ErrorResponse> handleMessagingIntegrationException(
+            MessagingIntegrationException exception) {
+
+        ErrorCode errorCode = messagingIntegrationErrorMapper.toErrorCode(
+                exception.getError()
+        );
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Error de integración con mensajeria: {}", errorCode.getCode());
 
         return ResponseEntity
                 .status(errorCode.getHttpStatus())

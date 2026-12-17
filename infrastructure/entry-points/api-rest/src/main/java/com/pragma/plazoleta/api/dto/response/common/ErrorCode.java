@@ -17,6 +17,8 @@ public enum ErrorCode {
     // EXTERNAL
     USER_SERVICE_UNAVAILABLE("EX01", "Servicio de usuarios no disponible", HttpStatus.SERVICE_UNAVAILABLE),
     PLAZOLETA_SERVICE_UNAVAILABLE("EX02", "Servicio de plazoleta no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    MESSAGE_CANNOT_BE_SEND("EX03", "No pudo enviarse el mensaje", HttpStatus.BAD_REQUEST),
+    MESSAGING_SERVICE_UNAVAILABLE("EX04", "Servicio de mensajeria no disponible", HttpStatus.SERVICE_UNAVAILABLE),
 
     //RESTAURANTS
     RESTAURANT_NOT_FOUND("RE01", "No se encontro restaurante", HttpStatus.NOT_FOUND),

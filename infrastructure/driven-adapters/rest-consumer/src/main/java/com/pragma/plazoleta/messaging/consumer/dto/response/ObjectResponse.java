@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.messaging.consumer;
+package com.pragma.plazoleta.messaging.consumer.dto.response;
 
 import lombok.Builder;
 import lombok.AllArgsConstructor;

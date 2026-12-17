@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.messaging.consumer;
 
+import com.pragma.plazoleta.messaging.consumer.dto.response.ObjectResponse;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;

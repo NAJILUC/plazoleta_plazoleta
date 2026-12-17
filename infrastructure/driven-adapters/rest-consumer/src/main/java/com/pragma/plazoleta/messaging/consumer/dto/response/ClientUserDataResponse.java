@@ -1,4 +1,4 @@
-package com.pragma.plazoleta.messaging.consumer;
+package com.pragma.plazoleta.messaging.consumer.dto.response;
 
 import lombok.Builder;
 import lombok.AllArgsConstructor;
@@ -11,9 +11,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-public class ObjectRequest {
+public class ClientUserDataResponse {
 
-    private String val1;
-    private String val2;
+    private Long id;
+    private String firstName;
+    private String lastName;
+    private String cellphone;
 
 }

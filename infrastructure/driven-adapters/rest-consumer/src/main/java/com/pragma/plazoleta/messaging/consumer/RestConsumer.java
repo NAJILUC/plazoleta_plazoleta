@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.messaging.consumer;
 
+import com.pragma.plazoleta.messaging.consumer.dto.response.ClientUserDataResponse;
 import com.pragma.plazoleta.messaging.consumer.mapper.ClientUserDataMapper;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
@@ -8,6 +9,7 @@ import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,7 +25,7 @@ public class RestConsumer implements UserGateway {
     private final RestClient restClient;
     private final ClientUserDataMapper clientUserDataMapper;
 
-    public RestConsumer(RestClient restClient, ClientUserDataMapper clientUserDataMapper) {
+    public RestConsumer(@Qualifier("getRestClient")RestClient restClient, ClientUserDataMapper clientUserDataMapper) {
         this.restClient = restClient;
         this.clientUserDataMapper = clientUserDataMapper;
     }

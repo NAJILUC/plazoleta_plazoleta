@@ -8,6 +8,8 @@ import com.pragma.plazoleta.model.employeerestaurant.EmployeeRestaurant;
 import com.pragma.plazoleta.model.employeerestaurant.gateways.EmployeeRestaurantRepository;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
+import com.pragma.plazoleta.model.messaging.MessageModel;
+import com.pragma.plazoleta.model.messaging.gateways.MessagingGateway;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
@@ -15,6 +17,8 @@ import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
+import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,15 +39,16 @@ class OrderUseCaseTest {
 
     @Mock
     private OrderRepository orderRepository;
-
     @Mock
     private RestaurantRepository restaurantRepository;
-
     @Mock
     private DishRepository dishRepository;
-
     @Mock
     private EmployeeRestaurantRepository employeeRestaurantRepository;
+    @Mock
+    private UserGateway userGateway;
+    @Mock
+    private MessagingGateway messagingGateway;
 
     @InjectMocks
     private OrderUseCase orderUseCase;
@@ -460,6 +465,133 @@ class OrderUseCaseTest {
         assertEquals(DomainError.ORDER_CANNOT_BE_ASSIGNED, exception.getError());
         verify(orderRepository).findById(orderId);
         verify(orderRepository).assignOrder(orderId, employeeId, employeeRestaurantId);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldMarkOrderAsReadySuccessfully() {
+        // Given
+        Long clientId = 40L;
+        String firstName = "Paco";
+        String cellphone = "3001234567";
+        ClientUserData clientUserData = mock(ClientUserData.class);
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getChefId()).thenReturn(employeeId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
+        when(order.getClientId()).thenReturn(clientId);
+        when(userGateway.getClientData(clientId)).thenReturn(clientUserData);
+        when(clientUserData.getFirstName()).thenReturn(firstName);
+        when(clientUserData.getCellphone()).thenReturn(cellphone);
+
+        // When
+        assertDoesNotThrow(() -> orderUseCase.markAsReady(orderId, employeeId));
+
+        // Then
+        ArgumentCaptor<String> pinCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<MessageModel> messageCaptor = ArgumentCaptor.forClass(MessageModel.class);
+        verify(order).setPin(pinCaptor.capture());
+        String generatedPin = pinCaptor.getValue();
+        assertNotNull(generatedPin);
+        assertTrue(generatedPin.matches("\\d{6}"));
+        verify(messagingGateway).sendMessage(messageCaptor.capture());
+        MessageModel sentMessage = messageCaptor.getValue();
+        assertEquals(cellphone, sentMessage.getCellphone());
+        assertEquals(
+                String.format(
+                        "Hola %s, tu PIN para confirmar el pedido es: %s",
+                        firstName,
+                        generatedPin
+                ),
+                sentMessage.getMessage()
+        );
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(orderRepository).findById(orderId);
+        verify(userGateway).getClientData(clientId);
+        verify(order).setStatus(OrderStatusEnum.READY.getName());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmployeeIsNotAssociatedWhileMarkingOrderAsReady() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsReady(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.UNRELATED_EMPLOYEE, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verifyNoInteractions(userGateway, messagingGateway);
+        verify(orderRepository, never()).findById(any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderDoesNotExistWhileMarkingOrderAsReady() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsReady(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_NOT_FOUND, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(orderRepository).findById(orderId);
+        verifyNoInteractions(userGateway, messagingGateway);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserIsNotTheChef() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getChefId()).thenReturn(99L);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsReady(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.USER_IS_NOT_THE_CHEF, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getChefId();
+        verifyNoInteractions(userGateway, messagingGateway);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderIsNotInPreparation() {
+        // Given
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getChefId()).thenReturn(employeeId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsReady(orderId, employeeId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_CANNOT_BE_READY, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getChefId();
+        verify(order).getStatus();
+        verifyNoInteractions(userGateway, messagingGateway);
         verify(orderRepository, never()).save(any());
     }
 }
