@@ -173,4 +173,25 @@ public class OrderUseCase {
     private String generatePin() {
         return String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
     }
+
+    public void markAsDelivered(Long orderId, Long userLoggedId, String pin) {
+        EmployeeRestaurant employeeRestaurant = validateEmployeeRestaurant(userLoggedId);
+        Order order = findOrderById(orderId);
+        validateOrderToDelivered(order, employeeRestaurant);
+        String orderPin = order.getPin();
+        if (orderPin == null || !orderPin.equals(pin)) {
+            throw new DomainException(DomainError.INVALID_PIN);
+        }
+        order.setStatus(OrderStatusEnum.DELIVERED.getName());
+        orderRepository.save(order);
+    }
+
+    private void validateOrderToDelivered(Order order, EmployeeRestaurant employeeRestaurant) {
+        if (!order.getRestaurantId().equals(employeeRestaurant.getRestaurantId())) {
+            throw new DomainException(DomainError.USER_CANNOT_UPDATE_ORDER);
+        }
+        if (!OrderStatusEnum.READY.getName().equalsIgnoreCase(order.getStatus())) {
+            throw new DomainException(DomainError.ORDER_CANNOT_BE_DELIVERED);
+        }
+    }
 }

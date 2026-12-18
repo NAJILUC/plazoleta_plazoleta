@@ -594,4 +594,167 @@ class OrderUseCaseTest {
         verifyNoInteractions(userGateway, messagingGateway);
         verify(orderRepository, never()).save(any());
     }
+
+
+    @Test
+    void shouldMarkOrderAsDeliveredSuccessfully() {
+        // Given
+        String pin = "123456";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.READY.getName());
+        when(order.getPin()).thenReturn(pin);
+
+        // When
+        assertDoesNotThrow(() ->
+                orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(employeeRestaurant).getRestaurantId();
+        verify(orderRepository).findById(orderId);
+        verify(order).getRestaurantId();
+        verify(order).getStatus();
+        verify(order).getPin();
+        verify(order).setStatus(OrderStatusEnum.DELIVERED.getName());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEmployeeIsNotAssociatedWhileMarkingOrderAsDelivered() {
+        // Given
+        String pin = "123456";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        assertEquals(DomainError.UNRELATED_EMPLOYEE, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderDoesNotExistWhileMarkingOrderAsDelivered() {
+        // Given
+        String pin = "123456";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(orderRepository.findById(orderId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_NOT_FOUND, exception.getError());
+        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
+        verify(orderRepository).findById(orderId);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderBelongsToAnotherRestaurantWhileMarkingAsDelivered() {
+        // Given
+        String pin = "123456";
+        Long anotherRestaurantId = 99L;
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(anotherRestaurantId);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        assertEquals(DomainError.USER_CANNOT_UPDATE_ORDER, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getRestaurantId();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderIsNotReadyWhileMarkingAsDelivered() {
+        // Given
+        String pin = "123456";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_CANNOT_BE_DELIVERED, exception.getError());
+        verify(order).getStatus();
+        verify(order, never()).getPin();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenPinIsInvalidWhileMarkingAsDelivered() {
+        // Given
+        String correctPin = "123456";
+        String incorrectPin = "999999";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.READY.getName());
+        when(order.getPin()).thenReturn(correctPin);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, incorrectPin)
+        );
+
+        // Then
+        assertEquals(DomainError.INVALID_PIN, exception.getError());
+        verify(order).getPin();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderHasNoPinWhileMarkingAsDelivered() {
+        // Given
+        String pin = "123456";
+        when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
+        when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.READY.getName());
+        when(order.getPin()).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.markAsDelivered(orderId, employeeId, pin)
+        );
+
+        // Then
+        assertEquals(DomainError.INVALID_PIN, exception.getError());
+        verify(order).getPin();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
 }

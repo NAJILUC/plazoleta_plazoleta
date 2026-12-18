@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api.rest;
 
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
+import com.pragma.plazoleta.api.dto.request.DeliveredOrderRequest;
 import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
 import com.pragma.plazoleta.api.dto.response.common.PageResponse;
@@ -154,6 +155,38 @@ public class OrderController {
     public ResponseEntity<Void> marAsReady(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
         Long userLoggedId = jwt.getClaim("userId");
         orderHandler.markAsReady(id, userLoggedId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Mark a order as delivered")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Order marked"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid employee data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid pin"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Order not found"
+            )
+    })
+    @PatchMapping("/{id}/delivered")
+    @PreAuthorize("hasRole('Empleado')")
+    public ResponseEntity<Void> marAsDelivered(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt,
+                                               @RequestBody @Valid DeliveredOrderRequest deliveredOrderRequest) {
+        Long userLoggedId = jwt.getClaim("userId");
+        orderHandler.markAsDelivered(id, userLoggedId, deliveredOrderRequest);
         return ResponseEntity.noContent().build();
     }
 }
