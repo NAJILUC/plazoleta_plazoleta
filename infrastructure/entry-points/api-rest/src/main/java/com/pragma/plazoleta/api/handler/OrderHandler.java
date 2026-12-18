@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.api.handler;
 
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
+import com.pragma.plazoleta.api.dto.request.DeliveredOrderRequest;
 import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
 import com.pragma.plazoleta.api.dto.response.common.PageResponse;
@@ -42,5 +43,9 @@ public class OrderHandler {
 
     public void markAsReady(Long orderId, Long userLoggedId) {
         orderUseCase.markAsReady(orderId, userLoggedId);
+    }
+
+    public void markAsDelivered(Long orderId, Long userLoggedId, DeliveredOrderRequest deliveredOrderRequest){
+        orderUseCase.markAsDelivered(orderId, userLoggedId, deliveredOrderRequest.getPin());
     }
 }

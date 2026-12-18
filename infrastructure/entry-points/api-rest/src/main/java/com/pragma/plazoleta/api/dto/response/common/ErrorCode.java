@@ -46,7 +46,11 @@ public enum ErrorCode {
     ORDER_ALREADY_ASSIGN("OR06", "La orden ya se encuentra asignada a otro empleado", HttpStatus.BAD_REQUEST),
     ORDER_CANNOT_BE_ASSIGNED("OR7", "La orden no pudo ser asignada", HttpStatus.BAD_REQUEST),
     ORDER_CANNOT_BE_READY("OR8", "La orden no puede marcarse como lista", HttpStatus.BAD_REQUEST),
-    USER_IS_NOT_THE_CHEF("OR9", "El usuario no es el chef de la orden", HttpStatus.BAD_REQUEST);
+    USER_IS_NOT_THE_CHEF("OR9", "El usuario no es el chef de la orden", HttpStatus.BAD_REQUEST),
+    USER_CANNOT_UPDATE_ORDER("OR10", "El usuario no pertenece al restaurante donde se realizo el pedido", HttpStatus.BAD_REQUEST),
+    ORDER_CANNOT_BE_DELIVERED("OR11", "La orden no puede marcarse como entregada", HttpStatus.BAD_REQUEST),
+    INVALID_PIN("OR12", "El pin de la orden es incorrecto", HttpStatus.BAD_REQUEST)
+    ;
 
     private final String code;
     private final String description;
