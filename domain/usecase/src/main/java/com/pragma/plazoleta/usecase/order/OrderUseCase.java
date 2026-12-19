@@ -194,4 +194,27 @@ public class OrderUseCase {
             throw new DomainException(DomainError.ORDER_CANNOT_BE_DELIVERED);
         }
     }
+
+    public void cancelOrder(Long orderId, Long userLoggedId) {
+        Order order = findOrderById(orderId);
+        validateOrderToCancel(order, userLoggedId);
+        order.setStatus(OrderStatusEnum.CANCELLED.getName());
+        orderRepository.save(order);
+    }
+
+    private void validateOrderToCancel(Order order, Long userLoggedId) {
+        if (!order.getClientId().equals(userLoggedId)) {
+            throw new DomainException(DomainError.INVALID_CLIENT);
+        }
+        if (!OrderStatusEnum.PENDING.getName().equalsIgnoreCase(order.getStatus())) {
+            ClientUserData clientUserData = userGateway.getClientLoggedData();
+            String message = "Lo sentimos, tu pedido ya está en preparación y no puede cancelarse";
+            MessageModel messageModel = MessageModel.builder()
+                    .cellphone(clientUserData.getCellphone())
+                    .message(message)
+                    .build();
+            messagingGateway.sendMessage(messageModel);
+            throw new DomainException(DomainError.ORDER_CANNOT_BE_CANCEL);
+        }
+    }
 }

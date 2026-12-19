@@ -183,10 +183,37 @@ public class OrderController {
     })
     @PatchMapping("/{id}/delivered")
     @PreAuthorize("hasRole('Empleado')")
-    public ResponseEntity<Void> marAsDelivered(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt,
+    public ResponseEntity<Void> markAsDelivered(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt,
                                                @RequestBody @Valid DeliveredOrderRequest deliveredOrderRequest) {
         Long userLoggedId = jwt.getClaim("userId");
         orderHandler.markAsDelivered(id, userLoggedId, deliveredOrderRequest);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Cancel a order")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Order canceled"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid employee data"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid order status"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Order not found"
+            )
+    })
+    @PatchMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('Cliente')")
+    public ResponseEntity<Void> cancelOrder(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
+        Long userLoggedId = jwt.getClaim("userId");
+        orderHandler.cancelOrder(id, userLoggedId);
         return ResponseEntity.noContent().build();
     }
 }

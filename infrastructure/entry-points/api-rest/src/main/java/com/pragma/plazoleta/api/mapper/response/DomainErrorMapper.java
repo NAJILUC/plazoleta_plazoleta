@@ -29,6 +29,8 @@ public class DomainErrorMapper {
             case USER_CANNOT_UPDATE_ORDER -> ErrorCode.USER_CANNOT_UPDATE_ORDER;
             case ORDER_CANNOT_BE_DELIVERED -> ErrorCode.ORDER_CANNOT_BE_DELIVERED;
             case INVALID_PIN -> ErrorCode.INVALID_PIN;
+            case INVALID_CLIENT -> ErrorCode.INVALID_CLIENT;
+            case ORDER_CANNOT_BE_CANCEL -> ErrorCode.ORDER_CANNOT_BE_CANCEL;
         };
     }
 }
