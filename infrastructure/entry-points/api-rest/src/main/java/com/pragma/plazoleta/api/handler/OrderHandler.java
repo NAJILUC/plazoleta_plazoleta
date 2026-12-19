@@ -48,4 +48,8 @@ public class OrderHandler {
     public void markAsDelivered(Long orderId, Long userLoggedId, DeliveredOrderRequest deliveredOrderRequest){
         orderUseCase.markAsDelivered(orderId, userLoggedId, deliveredOrderRequest.getPin());
     }
+
+    public void cancelOrder(Long orderId, Long userLoggedId){
+        orderUseCase.cancelOrder(orderId, userLoggedId);
+    }
 }

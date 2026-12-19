@@ -49,7 +49,9 @@ public enum ErrorCode {
     USER_IS_NOT_THE_CHEF("OR9", "El usuario no es el chef de la orden", HttpStatus.BAD_REQUEST),
     USER_CANNOT_UPDATE_ORDER("OR10", "El usuario no pertenece al restaurante donde se realizo el pedido", HttpStatus.BAD_REQUEST),
     ORDER_CANNOT_BE_DELIVERED("OR11", "La orden no puede marcarse como entregada", HttpStatus.BAD_REQUEST),
-    INVALID_PIN("OR12", "El pin de la orden es incorrecto", HttpStatus.BAD_REQUEST)
+    INVALID_PIN("OR12", "El pin de la orden es incorrecto", HttpStatus.BAD_REQUEST),
+    INVALID_CLIENT("OR13", "La orden no pertenece al cliente", HttpStatus.BAD_REQUEST),
+    ORDER_CANNOT_BE_CANCEL("OR14", "El pedido no puede ser cancelado", HttpStatus.BAD_REQUEST)
     ;
 
     private final String code;

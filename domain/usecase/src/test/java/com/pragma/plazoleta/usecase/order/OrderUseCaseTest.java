@@ -757,4 +757,96 @@ class OrderUseCaseTest {
         verify(order, never()).setStatus(any());
         verify(orderRepository, never()).save(any());
     }
+
+    @Test
+    void shouldCancelOrderSuccessfully() {
+        // Given
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getClientId()).thenReturn(userLoggedId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+
+        // When
+        assertDoesNotThrow(() ->
+                orderUseCase.cancelOrder(orderId, userLoggedId)
+        );
+
+        // Then
+        verify(orderRepository).findById(orderId);
+        verify(order).getClientId();
+        verify(order).getStatus();
+        verify(order).setStatus(OrderStatusEnum.CANCELLED.getName());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOrderDoesNotExistWhileCanceling() {
+        // Given
+        when(orderRepository.findById(orderId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.cancelOrder(orderId, userLoggedId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_NOT_FOUND, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenClientTriesToCancelAnotherClientOrder() {
+        // Given
+        Long anotherClientId = 99L;
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getClientId()).thenReturn(anotherClientId);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.cancelOrder(orderId, userLoggedId)
+        );
+
+        // Then
+        assertEquals(DomainError.INVALID_CLIENT, exception.getError());
+        verify(orderRepository).findById(orderId);
+        verify(order).getClientId();
+        verify(order, never()).getStatus();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldNotifyClientAndThrowExceptionWhenOrderIsNotPendingWhileCanceling() {
+        // Given
+        String cellphone = "3001234567";
+        ClientUserData clientUserData = mock(ClientUserData.class);
+        when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getClientId()).thenReturn(userLoggedId);
+        when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
+        when(userGateway.getClientLoggedData()).thenReturn(clientUserData);
+        when(clientUserData.getCellphone()).thenReturn(cellphone);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.cancelOrder(orderId, userLoggedId)
+        );
+
+        // Then
+        assertEquals(DomainError.ORDER_CANNOT_BE_CANCEL, exception.getError());
+        ArgumentCaptor<MessageModel> messageCaptor = ArgumentCaptor.forClass(MessageModel.class);
+        verify(messagingGateway).sendMessage(messageCaptor.capture());
+        MessageModel sentMessage = messageCaptor.getValue();
+        assertEquals(cellphone, sentMessage.getCellphone());
+        assertEquals(
+                "Lo sentimos, tu pedido ya está en preparación y no puede cancelarse",
+                sentMessage.getMessage()
+        );
+        verify(userGateway).getClientLoggedData();
+        verify(order).getStatus();
+        verify(order, never()).setStatus(any());
+        verify(orderRepository, never()).save(any());
+    }
 }

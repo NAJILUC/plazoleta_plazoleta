@@ -96,6 +96,39 @@ public class RestConsumer implements UserGateway {
         }
     }
 
+    @Override
+    @CircuitBreaker(name = "usersService")
+    public ClientUserData getClientLoggedData() {
+        try {
+            String token = getCurrentToken();
+            ClientUserDataResponse clientUserDataResponse = restClient
+                    .get()
+                    .uri("users/client-logged")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .body(ClientUserDataResponse.class);
+            return clientUserDataMapper.toClientUserData(clientUserDataResponse);
+        } catch (RestClientResponseException exception) {
+
+            int status = exception.getStatusCode().value();
+
+            if (status == 400) {
+                throw new DomainException(DomainError.USER_IS_NOT_CLIENT);
+            }
+            if (status == 404) {
+                throw new DomainException(DomainError.USER_NOT_FOUND);
+            }
+            if (exception.getStatusCode().is5xxServerError()) {
+                throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+            }
+
+            throw exception;
+
+        } catch (ResourceAccessException exception) {
+            throw new UserIntegrationException(UserIntegrationError.USER_SERVICE_UNAVAILABLE);
+        }
+    }
+
     private String getCurrentToken() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
