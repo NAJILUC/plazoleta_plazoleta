@@ -4,7 +4,7 @@ import com.pragma.plazoleta.messaging.consumer.dto.response.ClientUserDataRespon
 import com.pragma.plazoleta.messaging.consumer.mapper.ClientUserDataMapper;
 import com.pragma.plazoleta.model.exceptions.DomainError;
 import com.pragma.plazoleta.model.exceptions.DomainException;
-import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.user.BasicUserData;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationError;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
@@ -65,7 +65,7 @@ public class RestConsumer implements UserGateway {
 
     @Override
     @CircuitBreaker(name = "usersService")
-    public ClientUserData getClientData(Long userId) {
+    public BasicUserData getClientData(Long userId) {
         try {
             String token = getCurrentToken();
             ClientUserDataResponse clientUserDataResponse = restClient
@@ -98,12 +98,12 @@ public class RestConsumer implements UserGateway {
 
     @Override
     @CircuitBreaker(name = "usersService")
-    public ClientUserData getClientLoggedData() {
+    public BasicUserData getClientLoggedData() {
         try {
             String token = getCurrentToken();
             ClientUserDataResponse clientUserDataResponse = restClient
                     .get()
-                    .uri("users/client-logged")
+                    .uri("users/user-logged")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                     .retrieve()
                     .body(ClientUserDataResponse.class);

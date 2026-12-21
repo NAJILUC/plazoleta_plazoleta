@@ -17,7 +17,9 @@ import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
-import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.traceability.CreateTraceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
+import com.pragma.plazoleta.model.user.BasicUserData;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,8 @@ class OrderUseCaseTest {
     private UserGateway userGateway;
     @Mock
     private MessagingGateway messagingGateway;
+    @Mock
+    private TraceabilityGateway traceabilityGateway;
 
     @InjectMocks
     private OrderUseCase orderUseCase;
@@ -96,32 +100,47 @@ class OrderUseCaseTest {
     @Test
     void shouldCreateOrderSuccessfully() {
         // Given
+        BasicUserData loggedUserData = mock(BasicUserData.class);
+        String clientEmail = "cliente@email.com";
         when(restaurantRepository.findById(restaurantId)).thenReturn(restaurant);
         when(orderRepository.clientHasActiveOrder(userLoggedId)).thenReturn(false);
         when(dishRepository.findAllActiveByIdsAndRestaurantId(Set.of(100L, 200L), restaurantId)).thenReturn(dishes);
         when(orderRepository.saveWithDetails(any(Order.class), eq(dishOrders)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> {
+                    Order savedOrder = invocation.getArgument(0);
+                    savedOrder.setId(orderId);
+                    return savedOrder;
+                });
+        when(userGateway.getClientLoggedData()).thenReturn(loggedUserData);
+        when(loggedUserData.getEmail()).thenReturn(clientEmail);
 
         // When
-        Order createdOrder = orderUseCase.createOrder(restaurantId, dishOrders, userLoggedId);
+        Order createdOrder = orderUseCase.createOrder(
+                restaurantId, dishOrders, userLoggedId
+        );
 
         // Then
         ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
-
-        verify(orderRepository).saveWithDetails(
-                orderCaptor.capture(), eq(dishOrders));
-
+        ArgumentCaptor<CreateTraceability> traceabilityCaptor =
+                ArgumentCaptor.forClass(CreateTraceability.class);
+        verify(orderRepository).saveWithDetails(orderCaptor.capture(), eq(dishOrders));
         Order savedOrder = orderCaptor.getValue();
-
         assertEquals(userLoggedId, savedOrder.getClientId());
         assertEquals(restaurantId, savedOrder.getRestaurantId());
         assertEquals(OrderStatusEnum.PENDING.getName(), savedOrder.getStatus());
+        assertEquals(orderId, savedOrder.getId());
         assertSame(savedOrder, createdOrder);
-
+        verify(userGateway).getClientLoggedData();
+        verify(traceabilityGateway).createTraceability(traceabilityCaptor.capture());
+        CreateTraceability traceability = traceabilityCaptor.getValue();
+        assertEquals(orderId, traceability.getOrderId());
+        assertEquals(userLoggedId, traceability.getClientId());
+        assertEquals(clientEmail, traceability.getClientEmail());
+        assertEquals("-", traceability.getPreviousStatus());
+        assertEquals(OrderStatusEnum.PENDING.getName(), traceability.getNewStatus());
         verify(restaurantRepository).findById(restaurantId);
         verify(orderRepository).clientHasActiveOrder(userLoggedId);
         verify(dishRepository).findAllActiveByIdsAndRestaurantId(Set.of(100L, 200L), restaurantId);
-        verifyNoMoreInteractions(orderRepository, restaurantRepository, dishRepository);
     }
 
     @Test
@@ -321,25 +340,40 @@ class OrderUseCaseTest {
     @Test
     void shouldAssignOrderSuccessfully() {
         // Given
+        BasicUserData clientData = mock(BasicUserData.class);
+        BasicUserData employeeData = mock(BasicUserData.class);
         when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
         when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getId()).thenReturn(orderId);
+        when(order.getClientId()).thenReturn(40L);
         when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
         when(order.getChefId()).thenReturn(null);
+        when(userGateway.getClientData(40L)).thenReturn(clientData);
+        when(clientData.getEmail()).thenReturn("cliente@email.com");
+        when(userGateway.getClientLoggedData()).thenReturn(employeeData);
+        when(employeeData.getEmail()).thenReturn("empleado@email.com");
         when(orderRepository.assignOrder(orderId, employeeId, employeeRestaurantId)).thenReturn(1);
 
         // When
         assertDoesNotThrow(() -> orderUseCase.assignOrder(orderId, employeeId));
 
         // Then
-        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
-        verify(employeeRestaurant, times(2)).getRestaurantId();
-        verify(orderRepository).findById(orderId);
-        verify(order).getRestaurantId();
-        verify(order).getStatus();
-        verify(order).getChefId();
+        ArgumentCaptor<CreateTraceability> traceabilityCaptor =
+                ArgumentCaptor.forClass(CreateTraceability.class);
         verify(orderRepository).assignOrder(orderId, employeeId, employeeRestaurantId);
+        verify(traceabilityGateway).createTraceability(traceabilityCaptor.capture());
+        CreateTraceability traceability = traceabilityCaptor.getValue();
+        assertEquals(orderId, traceability.getOrderId());
+        assertEquals(40L, traceability.getClientId());
+        assertEquals("cliente@email.com", traceability.getClientEmail());
+        assertEquals(employeeId, traceability.getEmployeeId());
+        assertEquals("empleado@email.com", traceability.getEmployeeEmail());
+        assertEquals(OrderStatusEnum.PENDING.getName(), traceability.getPreviousStatus());
+        assertEquals(OrderStatusEnum.PENDING.getName(), traceability.getNewStatus());
+        verify(userGateway).getClientData(40L);
+        verify(userGateway).getClientLoggedData();
         verify(orderRepository, never()).save(any());
     }
 
@@ -447,12 +481,17 @@ class OrderUseCaseTest {
     @Test
     void shouldThrowExceptionWhenOrderCannotBeAssignedConcurrently() {
         // Given
+        BasicUserData clientData = mock(BasicUserData.class);
+        BasicUserData employeeData = mock(BasicUserData.class);
         when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
         when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getClientId()).thenReturn(40L);
         when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
         when(order.getChefId()).thenReturn(null);
+        when(userGateway.getClientData(40L)).thenReturn(clientData);
+        when(userGateway.getClientLoggedData()).thenReturn(employeeData);
         when(orderRepository.assignOrder(orderId, employeeId, employeeRestaurantId)).thenReturn(0);
 
         // When
@@ -463,8 +502,8 @@ class OrderUseCaseTest {
 
         // Then
         assertEquals(DomainError.ORDER_CANNOT_BE_ASSIGNED, exception.getError());
-        verify(orderRepository).findById(orderId);
         verify(orderRepository).assignOrder(orderId, employeeId, employeeRestaurantId);
+        verify(traceabilityGateway, never()).createTraceability(any());
         verify(orderRepository, never()).save(any());
     }
 
@@ -474,22 +513,33 @@ class OrderUseCaseTest {
         Long clientId = 40L;
         String firstName = "Paco";
         String cellphone = "3001234567";
-        ClientUserData clientUserData = mock(ClientUserData.class);
+        String clientEmail = "cliente@email.com";
+        String employeeEmail = "empleado@email.com";
+        BasicUserData clientData = mock(BasicUserData.class);
+        BasicUserData employeeData = mock(BasicUserData.class);
         when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
         when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getId()).thenReturn(orderId);
         when(order.getChefId()).thenReturn(employeeId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
         when(order.getClientId()).thenReturn(clientId);
-        when(userGateway.getClientData(clientId)).thenReturn(clientUserData);
-        when(clientUserData.getFirstName()).thenReturn(firstName);
-        when(clientUserData.getCellphone()).thenReturn(cellphone);
+        when(userGateway.getClientData(clientId)).thenReturn(clientData);
+        when(clientData.getFirstName()).thenReturn(firstName);
+        when(clientData.getCellphone()).thenReturn(cellphone);
+        when(clientData.getEmail()).thenReturn(clientEmail);
+        when(userGateway.getClientLoggedData()).thenReturn(employeeData);
+        when(employeeData.getEmail()).thenReturn(employeeEmail);
 
         // When
         assertDoesNotThrow(() -> orderUseCase.markAsReady(orderId, employeeId));
 
         // Then
         ArgumentCaptor<String> pinCaptor = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<MessageModel> messageCaptor = ArgumentCaptor.forClass(MessageModel.class);
+        ArgumentCaptor<MessageModel> messageCaptor =
+                ArgumentCaptor.forClass(MessageModel.class);
+        ArgumentCaptor<CreateTraceability> traceabilityCaptor =
+                ArgumentCaptor.forClass(CreateTraceability.class);
+
         verify(order).setPin(pinCaptor.capture());
         String generatedPin = pinCaptor.getValue();
         assertNotNull(generatedPin);
@@ -505,11 +555,19 @@ class OrderUseCaseTest {
                 ),
                 sentMessage.getMessage()
         );
-        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
-        verify(orderRepository).findById(orderId);
-        verify(userGateway).getClientData(clientId);
         verify(order).setStatus(OrderStatusEnum.READY.getName());
         verify(orderRepository).save(order);
+        verify(traceabilityGateway).createTraceability(traceabilityCaptor.capture());
+        CreateTraceability traceability = traceabilityCaptor.getValue();
+        assertEquals(orderId, traceability.getOrderId());
+        assertEquals(clientId, traceability.getClientId());
+        assertEquals(clientEmail, traceability.getClientEmail());
+        assertEquals(employeeId, traceability.getEmployeeId());
+        assertEquals(employeeEmail, traceability.getEmployeeEmail());
+        assertEquals(OrderStatusEnum.IN_PREPARATION.getName(), traceability.getPreviousStatus());
+        assertEquals(OrderStatusEnum.READY.getName(), traceability.getNewStatus());
+        verify(userGateway).getClientData(clientId);
+        verify(userGateway).getClientLoggedData();
     }
 
     @Test
@@ -600,12 +658,21 @@ class OrderUseCaseTest {
     void shouldMarkOrderAsDeliveredSuccessfully() {
         // Given
         String pin = "123456";
+        Long clientId = 40L;
+        BasicUserData clientData = mock(BasicUserData.class);
+        BasicUserData employeeData = mock(BasicUserData.class);
         when(employeeRestaurantRepository.findByEmployeeId(employeeId)).thenReturn(employeeRestaurant);
         when(employeeRestaurant.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getId()).thenReturn(orderId);
+        when(order.getClientId()).thenReturn(clientId);
         when(order.getRestaurantId()).thenReturn(employeeRestaurantId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.READY.getName());
         when(order.getPin()).thenReturn(pin);
+        when(userGateway.getClientData(clientId)).thenReturn(clientData);
+        when(clientData.getEmail()).thenReturn("cliente@email.com");
+        when(userGateway.getClientLoggedData()).thenReturn(employeeData);
+        when(employeeData.getEmail()).thenReturn("empleado@email.com");
 
         // When
         assertDoesNotThrow(() ->
@@ -613,14 +680,22 @@ class OrderUseCaseTest {
         );
 
         // Then
-        verify(employeeRestaurantRepository).findByEmployeeId(employeeId);
-        verify(employeeRestaurant).getRestaurantId();
-        verify(orderRepository).findById(orderId);
-        verify(order).getRestaurantId();
-        verify(order).getStatus();
-        verify(order).getPin();
+        ArgumentCaptor<CreateTraceability> traceabilityCaptor =
+                ArgumentCaptor.forClass(CreateTraceability.class);
+
         verify(order).setStatus(OrderStatusEnum.DELIVERED.getName());
         verify(orderRepository).save(order);
+        verify(traceabilityGateway).createTraceability(traceabilityCaptor.capture());
+        CreateTraceability traceability = traceabilityCaptor.getValue();
+        assertEquals(orderId, traceability.getOrderId());
+        assertEquals(clientId, traceability.getClientId());
+        assertEquals("cliente@email.com", traceability.getClientEmail());
+        assertEquals(employeeId, traceability.getEmployeeId());
+        assertEquals("empleado@email.com", traceability.getEmployeeEmail());
+        assertEquals(OrderStatusEnum.READY.getName(), traceability.getPreviousStatus());
+        assertEquals(OrderStatusEnum.DELIVERED.getName(), traceability.getNewStatus());
+        verify(userGateway).getClientData(clientId);
+        verify(userGateway).getClientLoggedData();
     }
 
     @Test
@@ -761,9 +836,13 @@ class OrderUseCaseTest {
     @Test
     void shouldCancelOrderSuccessfully() {
         // Given
+        BasicUserData clientData = mock(BasicUserData.class);
         when(orderRepository.findById(orderId)).thenReturn(order);
+        when(order.getId()).thenReturn(orderId);
         when(order.getClientId()).thenReturn(userLoggedId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.PENDING.getName());
+        when(userGateway.getClientData(userLoggedId)).thenReturn(clientData);
+        when(clientData.getEmail()).thenReturn("cliente@email.com");
 
         // When
         assertDoesNotThrow(() ->
@@ -771,11 +850,19 @@ class OrderUseCaseTest {
         );
 
         // Then
-        verify(orderRepository).findById(orderId);
-        verify(order).getClientId();
-        verify(order).getStatus();
+        ArgumentCaptor<CreateTraceability> traceabilityCaptor =
+                ArgumentCaptor.forClass(CreateTraceability.class);
+
         verify(order).setStatus(OrderStatusEnum.CANCELLED.getName());
         verify(orderRepository).save(order);
+        verify(traceabilityGateway).createTraceability(traceabilityCaptor.capture());
+        CreateTraceability traceability = traceabilityCaptor.getValue();
+        assertEquals(orderId, traceability.getOrderId());
+        assertEquals(userLoggedId, traceability.getClientId());
+        assertEquals("cliente@email.com", traceability.getClientEmail());
+        assertEquals(OrderStatusEnum.PENDING.getName(), traceability.getPreviousStatus());
+        assertEquals(OrderStatusEnum.CANCELLED.getName(), traceability.getNewStatus());
+        verify(userGateway).getClientData(userLoggedId);
     }
 
     @Test
@@ -821,12 +908,12 @@ class OrderUseCaseTest {
     void shouldNotifyClientAndThrowExceptionWhenOrderIsNotPendingWhileCanceling() {
         // Given
         String cellphone = "3001234567";
-        ClientUserData clientUserData = mock(ClientUserData.class);
+        BasicUserData basicUserData = mock(BasicUserData.class);
         when(orderRepository.findById(orderId)).thenReturn(order);
         when(order.getClientId()).thenReturn(userLoggedId);
         when(order.getStatus()).thenReturn(OrderStatusEnum.IN_PREPARATION.getName());
-        when(userGateway.getClientLoggedData()).thenReturn(clientUserData);
-        when(clientUserData.getCellphone()).thenReturn(cellphone);
+        when(userGateway.getClientLoggedData()).thenReturn(basicUserData);
+        when(basicUserData.getCellphone()).thenReturn(cellphone);
 
         // When
         DomainException exception = assertThrows(

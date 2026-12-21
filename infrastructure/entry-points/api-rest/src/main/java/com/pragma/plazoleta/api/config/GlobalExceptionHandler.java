@@ -4,9 +4,11 @@ import com.pragma.plazoleta.api.dto.response.common.ErrorCode;
 import com.pragma.plazoleta.api.dto.response.common.ErrorResponse;
 import com.pragma.plazoleta.api.mapper.response.DomainErrorMapper;
 import com.pragma.plazoleta.api.mapper.response.MessagingIntegrationErrorMapper;
+import com.pragma.plazoleta.api.mapper.response.TraceabilityIntegrationErrorMapper;
 import com.pragma.plazoleta.api.mapper.response.UserIntegrationErrorMapper;
 import com.pragma.plazoleta.model.exceptions.DomainException;
 import com.pragma.plazoleta.model.messaging.gateways.exceptions.MessagingIntegrationException;
+import com.pragma.plazoleta.model.traceability.exceptions.TraceabilityIntegrationException;
 import com.pragma.plazoleta.model.user.getaways.exceptions.UserIntegrationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,7 @@ public class GlobalExceptionHandler {
     private final DomainErrorMapper domainErrorMapper;
     private final UserIntegrationErrorMapper userIntegrationErrorMapper;
     private final MessagingIntegrationErrorMapper messagingIntegrationErrorMapper;
+    private final TraceabilityIntegrationErrorMapper traceabilityIntegrationErrorMapper;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(
@@ -109,6 +112,26 @@ public class GlobalExceptionHandler {
         );
 
         log.error("Error de integración con mensajeria: {}", errorCode.getCode());
+
+        return ResponseEntity
+                .status(errorCode.getHttpStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(TraceabilityIntegrationException.class)
+    public ResponseEntity<ErrorResponse> handleTraceabilityIntegrationException(
+            TraceabilityIntegrationException exception) {
+
+        ErrorCode errorCode = traceabilityIntegrationErrorMapper.toErrorCode(
+                exception.getError()
+        );
+
+        ErrorResponse response = new ErrorResponse(
+                errorCode.getCode(),
+                errorCode.getDescription()
+        );
+
+        log.error("Error de integración con trazabilidad: {}", errorCode.getCode());
 
         return ResponseEntity
                 .status(errorCode.getHttpStatus())

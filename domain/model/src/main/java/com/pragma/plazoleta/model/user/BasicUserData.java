@@ -7,10 +7,11 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-public class ClientUserData {
+public class BasicUserData {
 
     private Long id;
     private String firstName;
     private String lastName;
     private String cellphone;
+    private String email;
 }

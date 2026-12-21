@@ -16,7 +16,9 @@ import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.model.restaurant.Restaurant;
 import com.pragma.plazoleta.model.restaurant.gateways.RestaurantRepository;
-import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.traceability.CreateTraceability;
+import com.pragma.plazoleta.model.traceability.gateways.TraceabilityGateway;
+import com.pragma.plazoleta.model.user.BasicUserData;
 import com.pragma.plazoleta.model.user.getaways.UserGateway;
 import lombok.RequiredArgsConstructor;
 
@@ -38,6 +40,7 @@ public class OrderUseCase {
     private final EmployeeRestaurantRepository employeeRestaurantRepository;
     private final UserGateway userGateway;
     private final MessagingGateway messagingGateway;
+    private final TraceabilityGateway traceabilityGateway;
 
     public Order createOrder(Long restaurantId, List<DishOrder> dishOrders, Long userLoggedId) {
         Restaurant restaurant = restaurantRepository.findById(restaurantId);
@@ -53,7 +56,18 @@ public class OrderUseCase {
                 .status(OrderStatusEnum.PENDING.getName())
                 .restaurantId(restaurantId)
                 .build();
-        return orderRepository.saveWithDetails(order, dishOrders);
+
+        order = orderRepository.saveWithDetails(order, dishOrders);
+        BasicUserData loggedUserData = userGateway.getClientLoggedData();
+        CreateTraceability createTraceability = CreateTraceability.builder()
+                .orderId(order.getId())
+                .clientId(order.getClientId())
+                .clientEmail(loggedUserData.getEmail())
+                .previousStatus("-")
+                .newStatus(order.getStatus())
+                .build();
+        traceabilityGateway.createTraceability(createTraceability);
+        return order;
     }
 
     private void validateData(Long userLoggedId) {
@@ -100,12 +114,25 @@ public class OrderUseCase {
         EmployeeRestaurant employeeRestaurant = validateEmployeeRestaurant(userLoggedId);
         Order order = findOrderById(orderId);
         validateOrderAssignment(order, employeeRestaurant);
+        BasicUserData clientUserData = getClientUserData(order.getClientId());
+        BasicUserData loggedUserData = userGateway.getClientLoggedData();
+
+        CreateTraceability createTraceability = CreateTraceability.builder()
+                .orderId(order.getId())
+                .clientId(order.getClientId())
+                .clientEmail(clientUserData.getEmail())
+                .previousStatus(order.getStatus())
+                .employeeId(userLoggedId)
+                .employeeEmail(loggedUserData.getEmail())
+                .build();
 
         int affectedRows = orderRepository.assignOrder(orderId, userLoggedId, employeeRestaurant.getRestaurantId());
 
         if (affectedRows == 0) {
             throw new DomainException(DomainError.ORDER_CANNOT_BE_ASSIGNED);
         }
+        createTraceability.setNewStatus(order.getStatus());
+        traceabilityGateway.createTraceability(createTraceability);
     }
 
     private void validateOrderAssignment(Order order, EmployeeRestaurant employeeRestaurant) {
@@ -132,10 +159,23 @@ public class OrderUseCase {
         validateEmployeeRestaurant(userLoggedId);
         Order order = findOrderById(orderId);
         validateOrderReady(order, userLoggedId);
-        ClientUserData clientUserData = userGateway.getClientData(order.getClientId());
+        BasicUserData clientUserData = getClientUserData(order.getClientId());
+        BasicUserData loggedUserData = userGateway.getClientLoggedData();
+        String newStatus = OrderStatusEnum.READY.getName();
+
+        CreateTraceability createTraceability = CreateTraceability.builder()
+                .orderId(order.getId())
+                .clientId(order.getClientId())
+                .clientEmail(clientUserData.getEmail())
+                .previousStatus(order.getStatus())
+                .newStatus(newStatus)
+                .employeeId(userLoggedId)
+                .employeeEmail(loggedUserData.getEmail())
+                .build();
+
         String pin = generatePin();
         order.setPin(pin);
-        order.setStatus(OrderStatusEnum.READY.getName());
+        order.setStatus(newStatus);
 
         String message = String.format(
                 "Hola %s, tu PIN para confirmar el pedido es: %s",
@@ -149,8 +189,8 @@ public class OrderUseCase {
                 .build();
 
         messagingGateway.sendMessage(messageModel);
-
         orderRepository.save(order);
+        traceabilityGateway.createTraceability(createTraceability);
     }
 
     private void validateOrderReady(Order order, Long userLoggedId) {
@@ -182,8 +222,22 @@ public class OrderUseCase {
         if (orderPin == null || !orderPin.equals(pin)) {
             throw new DomainException(DomainError.INVALID_PIN);
         }
-        order.setStatus(OrderStatusEnum.DELIVERED.getName());
+        BasicUserData clientUserData = getClientUserData(order.getClientId());
+        BasicUserData loggedUserData = userGateway.getClientLoggedData();
+        String newStatus = OrderStatusEnum.DELIVERED.getName();
+
+        CreateTraceability createTraceability = CreateTraceability.builder()
+                .orderId(order.getId())
+                .clientId(order.getClientId())
+                .clientEmail(clientUserData.getEmail())
+                .previousStatus(order.getStatus())
+                .newStatus(newStatus)
+                .employeeId(userLoggedId)
+                .employeeEmail(loggedUserData.getEmail())
+                .build();
+        order.setStatus(newStatus);
         orderRepository.save(order);
+        traceabilityGateway.createTraceability(createTraceability);
     }
 
     private void validateOrderToDelivered(Order order, EmployeeRestaurant employeeRestaurant) {
@@ -198,8 +252,19 @@ public class OrderUseCase {
     public void cancelOrder(Long orderId, Long userLoggedId) {
         Order order = findOrderById(orderId);
         validateOrderToCancel(order, userLoggedId);
-        order.setStatus(OrderStatusEnum.CANCELLED.getName());
+
+        BasicUserData clientUserData = getClientUserData(order.getClientId());
+        String newStatus = OrderStatusEnum.CANCELLED.getName();
+        CreateTraceability createTraceability = CreateTraceability.builder()
+                .orderId(order.getId())
+                .clientId(order.getClientId())
+                .clientEmail(clientUserData.getEmail())
+                .previousStatus(order.getStatus())
+                .newStatus(newStatus)
+                .build();
+        order.setStatus(newStatus);
         orderRepository.save(order);
+        traceabilityGateway.createTraceability(createTraceability);
     }
 
     private void validateOrderToCancel(Order order, Long userLoggedId) {
@@ -207,14 +272,19 @@ public class OrderUseCase {
             throw new DomainException(DomainError.INVALID_CLIENT);
         }
         if (!OrderStatusEnum.PENDING.getName().equalsIgnoreCase(order.getStatus())) {
-            ClientUserData clientUserData = userGateway.getClientLoggedData();
+            BasicUserData basicUserData = userGateway.getClientLoggedData();
             String message = "Lo sentimos, tu pedido ya está en preparación y no puede cancelarse";
             MessageModel messageModel = MessageModel.builder()
-                    .cellphone(clientUserData.getCellphone())
+                    .cellphone(basicUserData.getCellphone())
                     .message(message)
                     .build();
             messagingGateway.sendMessage(messageModel);
             throw new DomainException(DomainError.ORDER_CANNOT_BE_CANCEL);
         }
+    }
+
+
+    BasicUserData getClientUserData(Long clientId) {
+        return userGateway.getClientData(clientId);
     }
 }

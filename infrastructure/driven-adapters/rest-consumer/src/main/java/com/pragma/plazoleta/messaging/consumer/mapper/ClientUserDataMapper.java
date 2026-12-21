@@ -1,7 +1,7 @@
 package com.pragma.plazoleta.messaging.consumer.mapper;
 
 import com.pragma.plazoleta.messaging.consumer.dto.response.ClientUserDataResponse;
-import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.user.BasicUserData;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
@@ -10,5 +10,5 @@ import org.mapstruct.ReportingPolicy;
         unmappedSourcePolicy = ReportingPolicy.IGNORE)
 public interface ClientUserDataMapper {
 
-    ClientUserData toClientUserData(ClientUserDataResponse clientUserDataResponse);
+    BasicUserData toClientUserData(ClientUserDataResponse clientUserDataResponse);
 }

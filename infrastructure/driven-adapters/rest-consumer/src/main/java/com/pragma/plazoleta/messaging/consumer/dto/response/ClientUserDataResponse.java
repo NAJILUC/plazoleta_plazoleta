@@ -13,5 +13,6 @@ public class ClientUserDataResponse {
     private String firstName;
     private String lastName;
     private String cellphone;
+    private String email;
 
 }
