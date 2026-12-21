@@ -31,6 +31,7 @@ public class DomainErrorMapper {
             case INVALID_PIN -> ErrorCode.INVALID_PIN;
             case INVALID_CLIENT -> ErrorCode.INVALID_CLIENT;
             case ORDER_CANNOT_BE_CANCEL -> ErrorCode.ORDER_CANNOT_BE_CANCEL;
+            case USER_HAS_NOT_RESTAURANT -> ErrorCode.USER_HAS_NOT_RESTAURANT;
         };
     }
 }

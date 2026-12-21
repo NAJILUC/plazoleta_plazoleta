@@ -24,6 +24,7 @@ public enum ErrorCode {
 
     //RESTAURANTS
     RESTAURANT_NOT_FOUND("RE01", "No se encontro restaurante", HttpStatus.NOT_FOUND),
+    USER_HAS_NOT_RESTAURANT("RE02", "El usuario no tiene restaurante asignado", HttpStatus.NOT_FOUND),
 
     //CATEGORY
     CATEGORY_NOT_FOUND("CA01", "Categoría no encontrada", HttpStatus.NOT_FOUND),

@@ -3,6 +3,7 @@ package com.pragma.plazoleta.api.rest;
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
 import com.pragma.plazoleta.api.dto.request.DeliveredOrderRequest;
 import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
+import com.pragma.plazoleta.api.dto.response.OrderEmployeeResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
 import com.pragma.plazoleta.api.dto.response.common.PageResponse;
 import com.pragma.plazoleta.api.handler.OrderHandler;
@@ -20,6 +21,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -215,5 +218,29 @@ public class OrderController {
         Long userLoggedId = jwt.getClaim("userId");
         orderHandler.cancelOrder(id, userLoggedId);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Get delivered orders")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Delivered orders"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid data"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User has not restaurant"
+            )
+    })
+    @GetMapping("/delivered")
+    @PreAuthorize("hasRole('Propietario')")
+    public ResponseEntity<List<OrderEmployeeResponse>> findOrderEmployeeByOwner(@AuthenticationPrincipal Jwt jwt) {
+        Long userLoggedId = jwt.getClaim("userId");
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(orderHandler.findOrderEmployeeByOwner(userLoggedId));
     }
 }

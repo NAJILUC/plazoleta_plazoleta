@@ -1,9 +1,11 @@
 package com.pragma.plazoleta.api.mapper.response;
 
 import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
+import com.pragma.plazoleta.api.dto.response.OrderEmployeeResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.order.OrderEmployee;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -26,6 +28,8 @@ public interface OrderResponseMapper {
         return date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
     }
 
-    OrderDetailResponse toorderDetailResponse(OrderDetail orderDetail);
+    OrderDetailResponse toOrderDetailResponse(OrderDetail orderDetail);
+
+    OrderEmployeeResponse toOrderEmployeeResponse(OrderEmployee orderEmployee);
 }
 
