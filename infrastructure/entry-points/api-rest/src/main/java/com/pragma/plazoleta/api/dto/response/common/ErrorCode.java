@@ -19,6 +19,8 @@ public enum ErrorCode {
     PLAZOLETA_SERVICE_UNAVAILABLE("EX02", "Servicio de plazoleta no disponible", HttpStatus.SERVICE_UNAVAILABLE),
     MESSAGE_CANNOT_BE_SEND("EX03", "No pudo enviarse el mensaje", HttpStatus.BAD_REQUEST),
     MESSAGING_SERVICE_UNAVAILABLE("EX04", "Servicio de mensajeria no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    TRACEABILITY_SERVICE_UNAVAILABLE("EX05", "Servicio de trazabilidad no disponible", HttpStatus.SERVICE_UNAVAILABLE),
+    INVALID_TRACEABILITY_DATA("EX06", "Error en la data al crear la trazabilidad", HttpStatus.BAD_REQUEST),
 
     //RESTAURANTS
     RESTAURANT_NOT_FOUND("RE01", "No se encontro restaurante", HttpStatus.NOT_FOUND),

@@ -1,12 +1,12 @@
 package com.pragma.plazoleta.model.user.getaways;
 
-import com.pragma.plazoleta.model.user.ClientUserData;
+import com.pragma.plazoleta.model.user.BasicUserData;
 
 public interface UserGateway {
 
     void validateOwner(Long userId);
 
-    ClientUserData getClientData(Long userId);
+    BasicUserData getClientData(Long userId);
 
-    ClientUserData getClientLoggedData();
+    BasicUserData getClientLoggedData();
 }

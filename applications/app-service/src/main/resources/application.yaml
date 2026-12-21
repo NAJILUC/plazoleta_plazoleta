@@ -47,6 +47,7 @@ adapter:
     url:
       user-service: "${USER_SERVICE_URL:http://localhost:8080/users/v1/}"
       messaging-service: "${MESSAGING_SERVICE_URL:http://localhost:8070/messaging/v1/}"
+      traceability-service: "${TRACEABILITY_SERVICE_URL:http://localhost:8060/traceability/v1/}"
 resilience4j:
   circuitbreaker:
     instances:
