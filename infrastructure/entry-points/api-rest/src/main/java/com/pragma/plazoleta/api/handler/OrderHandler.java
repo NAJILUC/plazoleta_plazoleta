@@ -3,6 +3,7 @@ package com.pragma.plazoleta.api.handler;
 import com.pragma.plazoleta.api.dto.request.CreateOrderRequest;
 import com.pragma.plazoleta.api.dto.request.DeliveredOrderRequest;
 import com.pragma.plazoleta.api.dto.response.OrderDetailResponse;
+import com.pragma.plazoleta.api.dto.response.OrderEmployeeResponse;
 import com.pragma.plazoleta.api.dto.response.OrderResponse;
 import com.pragma.plazoleta.api.dto.response.common.PageResponse;
 import com.pragma.plazoleta.api.mapper.request.DishOrderRequestMapper;
@@ -11,6 +12,7 @@ import com.pragma.plazoleta.api.mapper.response.common.PageResponseMapper;
 import com.pragma.plazoleta.model.dishorder.DishOrder;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.order.OrderEmployee;
 import com.pragma.plazoleta.model.pagination.PageResult;
 import com.pragma.plazoleta.usecase.order.OrderUseCase;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +36,7 @@ public class OrderHandler {
 
     public PageResponse<OrderDetailResponse> getOrders(int page, int size, String orderBy, String order, Long userLogged, String orderStatus) {
         PageResult<OrderDetail> orders = orderUseCase.findOrders(page, size, orderBy, order, userLogged, orderStatus);
-        return PageResponseMapper.toResponse(orders, orderResponseMapper::toorderDetailResponse);
+        return PageResponseMapper.toResponse(orders, orderResponseMapper::toOrderDetailResponse);
     }
 
     public void assignOrder(Long orderId, Long userLoggedId) {
@@ -51,5 +53,12 @@ public class OrderHandler {
 
     public void cancelOrder(Long orderId, Long userLoggedId){
         orderUseCase.cancelOrder(orderId, userLoggedId);
+    }
+
+    public List<OrderEmployeeResponse> findOrderEmployeeByOwner(Long userLoggedId) {
+        List<OrderEmployee> orderEmployees = orderUseCase.findOrderEmployeeByOwner(userLoggedId);
+        return orderEmployees.stream()
+                .map(orderResponseMapper::toOrderEmployeeResponse)
+                .toList();
     }
 }

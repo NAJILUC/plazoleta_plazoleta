@@ -12,6 +12,7 @@ import com.pragma.plazoleta.model.messaging.MessageModel;
 import com.pragma.plazoleta.model.messaging.gateways.MessagingGateway;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.order.OrderEmployee;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
@@ -935,5 +936,54 @@ class OrderUseCaseTest {
         verify(order).getStatus();
         verify(order, never()).setStatus(any());
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldFindDeliveredOrdersByOwner() {
+        // Given
+        Long ownerId = 1L;
+        Long restaurantId = 10L;
+        Restaurant restaurant = Restaurant.builder()
+                .id(restaurantId)
+                .build();
+        List<OrderEmployee> expectedOrders = List.of(
+                OrderEmployee.builder()
+                        .orderId(100L)
+                        .employeeId(20L)
+                        .build(),
+                OrderEmployee.builder()
+                        .orderId(101L)
+                        .employeeId(21L)
+                        .build()
+        );
+        when(restaurantRepository.findByOwnerId(ownerId)).thenReturn(restaurant);
+        when(orderRepository.findOrdersByRestaurantIdAndStatus(restaurantId, OrderStatusEnum.DELIVERED.getName())).thenReturn(expectedOrders);
+
+        // When
+        List<OrderEmployee> result =
+                orderUseCase.findOrderEmployeeByOwner(ownerId);
+
+        // Then
+        assertEquals(expectedOrders, result);
+        verify(restaurantRepository).findByOwnerId(ownerId);
+        verify(orderRepository).findOrdersByRestaurantIdAndStatus(restaurantId, OrderStatusEnum.DELIVERED.getName());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenOwnerHasNoRestaurant() {
+        // Given
+        Long ownerId = 1L;
+        when(restaurantRepository.findByOwnerId(ownerId)).thenReturn(null);
+
+        // When
+        DomainException exception = assertThrows(
+                DomainException.class,
+                () -> orderUseCase.findOrderEmployeeByOwner(ownerId)
+        );
+
+        // Then
+        assertEquals(DomainError.USER_HAS_NOT_RESTAURANT, exception.getError());
+        verify(restaurantRepository).findByOwnerId(ownerId);
+        verifyNoInteractions(orderRepository);
     }
 }

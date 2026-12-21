@@ -11,6 +11,7 @@ import com.pragma.plazoleta.model.messaging.MessageModel;
 import com.pragma.plazoleta.model.messaging.gateways.MessagingGateway;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.order.OrderEmployee;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
@@ -283,8 +284,15 @@ public class OrderUseCase {
         }
     }
 
-
-    BasicUserData getClientUserData(Long clientId) {
+    private BasicUserData getClientUserData(Long clientId) {
         return userGateway.getClientData(clientId);
+    }
+
+    public List<OrderEmployee> findOrderEmployeeByOwner(Long userLoggedId) {
+        Restaurant restaurant = restaurantRepository.findByOwnerId(userLoggedId);
+        if (restaurant == null) {
+            throw new DomainException(DomainError.USER_HAS_NOT_RESTAURANT);
+        }
+        return orderRepository.findOrdersByRestaurantIdAndStatus(restaurant.getId(), OrderStatusEnum.DELIVERED.getName());
     }
 }

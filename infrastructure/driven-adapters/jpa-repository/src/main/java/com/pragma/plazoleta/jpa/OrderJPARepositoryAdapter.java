@@ -9,6 +9,7 @@ import com.pragma.plazoleta.jpa.projection.OrderDetailProjection;
 import com.pragma.plazoleta.model.dishorder.DishOrder;
 import com.pragma.plazoleta.model.order.Order;
 import com.pragma.plazoleta.model.order.OrderDetail;
+import com.pragma.plazoleta.model.order.OrderEmployee;
 import com.pragma.plazoleta.model.order.OrderStatusEnum;
 import com.pragma.plazoleta.model.order.gateways.OrderRepository;
 import com.pragma.plazoleta.model.pagination.PageResult;
@@ -79,5 +80,16 @@ public class OrderJPARepositoryAdapter extends AdapterOperations<Order, OrderEnt
     @Override
     public int assignOrder(Long orderId, Long chefId, Long restaurantId) {
         return repository.assignOrder(orderId, chefId, restaurantId);
+    }
+
+    @Override
+    public List<OrderEmployee> findOrdersByRestaurantIdAndStatus(Long restaurantId, String status) {
+        List<OrderEntity> orderEntities = repository.findByRestaurantIdAndStatus(restaurantId, status);
+        return orderEntities.stream()
+                .map(orderEntity -> OrderEmployee.builder()
+                        .orderId(orderEntity.getId())
+                        .employeeId(orderEntity.getChefId())
+                        .build())
+                .toList();
     }
 }

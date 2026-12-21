@@ -61,4 +61,6 @@ public interface OrderJPARepository extends CrudRepository<OrderEntity, Long>, Q
               AND id_chef IS NULL
             """, nativeQuery = true)
     int assignOrder(@Param("orderId") Long orderId, @Param("chefId") Long chefId, @Param("restaurantId") Long restaurantId);
+
+    List<OrderEntity> findByRestaurantIdAndStatus(Long restaurantId, String status);
 }
